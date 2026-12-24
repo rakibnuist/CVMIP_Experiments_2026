@@ -1,0 +1,5 @@
+Model,Strategy,Total_Params_M,Best_Epoch,Train_Time_s,mIoU,Dice,PixelAcc,BoundaryF1,Best_Val_Loss
+DeepLabV3 (Feature Extraction),feature_extraction,42.0,6,229.5,0.6933,0.8069,0.9245,0.7549,0.4777
+DeepLabV3 (Full Fine-Tuning),full,42.0,8,442.7,0.5706,0.7004,0.8866,0.7357,1.0252
+DeepLabV3 (Progressive Unfreezing),progressive,42.0,8,385.7,0.7104,0.8183,0.9317,0.7614,0.5515
+UNet (ResNet34),full,24.44,8,249.8,0.4466,0.5664,0.8739,0.6324,0.6573
