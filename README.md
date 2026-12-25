@@ -28,9 +28,9 @@ Official coursework repository for **Computer Vision and Media Information Proce
 
 | # | Experiment | Core Methods & Architectures | Dataset(s) | Key Benchmark Result | Artifacts |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| **1** | [**k-means Clustering**](experiment-1-kmeans/) | From-scratch k-means ($K=3$), exhaustive $K!=6$ label-permutation accuracy | Iris (150 samples, 4 features) | **~89.33%** clustering accuracy (100% purity on *Iris setosa*) | [Notebook](experiment-1-kmeans/Experiment_1_k_means_Clustering.ipynb) · [PDF](experiment-1-kmeans/Experiment-1_k-means.pdf) |
-| **2** | [**Image Classification with Linear Classifiers**](experiment-2-linear-classifiers/) | Nearest Neighbor (1-NN), KNN, Softmax Linear Classifier, Cross-Validation | MNIST (70k), Iris (150) | Hyperparameter-tuned KNN & Softmax classifiers + confusion analysis | [Notebook](experiment-2-linear-classifiers/Experiment_2_Image_Classification.ipynb) · [PDF](experiment-2-linear-classifiers/Experiment-2%20Image%20Classification%20with%20Linear%20Classifiers.pdf) |
-| **3** | [**Image Classification with Deep CNNs**](experiment-3-cnn-transfer-learning/) | VGG-16 & ResNet-50 Transfer Learning (Feature Extraction vs. Full Fine-Tuning) | CIFAR-10 (45k / 5k / 10k) | **95.51%** Test Top-1 Accuracy (ResNet-50 Full Fine-Tuning) | [Notebook](experiment-3-cnn-transfer-learning/Experiment_3_Image_Classification_CNN.2.ipynb) · [PDF](experiment-3-cnn-transfer-learning/Experiment-3%20Image%20Classification%20with%20CNN.pdf) |
+| **1** | [**k-means Clustering**](Experiment_1_KMeans_Clustering/) | From-scratch k-means ($K=3$), exhaustive $K!=6$ label-permutation accuracy | Iris (150 samples, 4 features) | **~89.33%** clustering accuracy (100% purity on *Iris setosa*) | [Notebook](Experiment_1_KMeans_Clustering/Experiment_1_k_means_Clustering.ipynb) · [PDF](Experiment_1_KMeans_Clustering/Experiment-1_k-means.pdf) |
+| **2** | [**Image Classification with Linear Classifiers**](Experiment_2_Linear_Classifiers/) | Nearest Neighbor (1-NN), KNN, Softmax Linear Classifier, Cross-Validation | MNIST (70k), Iris (150) | Hyperparameter-tuned KNN & Softmax classifiers + confusion analysis | [Notebook](Experiment_2_Linear_Classifiers/Experiment_2_Image_Classification.ipynb) · [PDF](Experiment_2_Linear_Classifiers/Experiment-2%20Image%20Classification%20with%20Linear%20Classifiers.pdf) |
+| **3** | [**Image Classification with Deep CNNs**](Experiment_3_CNN_Transfer_Learning/) | VGG-16 & ResNet-50 Transfer Learning (Feature Extraction vs. Full Fine-Tuning) | CIFAR-10 (45k / 5k / 10k) | **95.51%** Test Top-1 Accuracy (ResNet-50 Full Fine-Tuning) | [Notebook](Experiment_3_CNN_Transfer_Learning/Experiment_3_Image_Classification_CNN.2.ipynb) · [PDF](Experiment_3_CNN_Transfer_Learning/Experiment-3%20Image%20Classification%20with%20CNN.pdf) |
 | **4** | [**Semantic Segmentation with Deep Learning**](Experiment_4_Semantic_Segmentation/) | DeepLabV3-ResNet50 & UNet-ResNet34, CE + Dice Loss, Progressive Unfreezing, Grad-CAM | PASCAL VOC 2012 (21 classes) | **0.7104 mIoU** · **0.8183 Dice** · **93.17% Pixel Acc** (DeepLabV3 Progressive) | [README](Experiment_4_Semantic_Segmentation/README.md) · [Notebook](Experiment_4_Semantic_Segmentation/notebooks/Experiment_4_Semantic_Segmentation_2.ipynb) · [PDF](Experiment_4_Semantic_Segmentation/reports/Experiment_4_Semantic_Segmentation_Report.pdf) |
 | **5** | [**Real-Time Object Detection with YOLO & Faster R-CNN**](Experiment_5_Object_Detection/) | YOLOv5s, YOLOv8n, YOLOv8s vs. Two-Stage Faster R-CNN (ResNet50-FPN) | PASCAL VOC 2012 (11,540 images, 27,450 objects) | **0.7811 mAP@0.5** · **0.5966 mAP@0.5:0.95** @ **81.9 FPS** (YOLOv8s); **117.0 FPS** (YOLOv5s) | [README](Experiment_5_Object_Detection/README.md) · [Notebook](Experiment_5_Object_Detection/notebooks/Experiment_5_Object_Detection_YOLO.ipynb) · [PDF](Experiment_5_Object_Detection/reports/Experiment_5_Report_%28202651200012%29.pdf) |
 
@@ -41,14 +41,14 @@ Official coursework repository for **Computer Vision and Media Information Proce
 ```text
 CVMIP_Experiments_2026/
 ├── README.md
-├── experiment-1-kmeans/
+├── Experiment_1_KMeans_Clustering/
 │   ├── Experiment_1_k_means_Clustering.ipynb
 │   ├── Experiment-1_k-means.pdf
 │   └── Iris.mat
-├── experiment-2-linear-classifiers/
+├── Experiment_2_Linear_Classifiers/
 │   ├── Experiment_2_Image_Classification.ipynb
 │   └── Experiment-2 Image Classification with Linear Classifiers.pdf
-├── experiment-3-cnn-transfer-learning/
+├── Experiment_3_CNN_Transfer_Learning/
 │   ├── Experiment_3_Image_Classification_CNN.2.ipynb
 │   └── Experiment-3 Image Classification with CNN.pdf
 ├── Experiment_4_Semantic_Segmentation/
