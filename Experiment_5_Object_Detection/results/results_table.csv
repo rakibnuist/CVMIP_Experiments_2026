@@ -1,0 +1,5 @@
+Model,Architecture,Params_M,File_Size_MB,Best_Epoch,Train_Time_s,Precision,Recall,mAP50,mAP50_95,Latency_ms,FPS
+YOLOv5s,Single-Stage (YOLO),9.13,17.64,10,937.0,0.7881,0.6984,0.7692,0.5735,8.55,117.0
+YOLOv8n,Single-Stage (YOLO),3.14,6.18,10,840.7,0.7755,0.679,0.7494,0.5611,9.96,100.4
+YOLOv8s,Single-Stage (YOLO),11.14,21.46,10,937.0,0.7985,0.7119,0.7811,0.5966,12.21,81.9
+Faster R-CNN (ResNet50-FPN),Two-Stage (RPN + RoI),41.4,158.43,3,1564.7,0.5831,0.7963,0.7349,0.4647,46.23,21.6

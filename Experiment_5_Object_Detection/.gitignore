@@ -1,0 +1,21 @@
+# Datasets & Weights
+data/
+VOCdevkit/
+voc2012_yolo/
+runs/
+*.tar
+*.pt
+*.pth
+*.onnx
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+report_assets/
