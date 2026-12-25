@@ -1,0 +1,79 @@
+{
+  "det_only": {
+    "label": "Detection Only (P2\u2013P5 + QFL)",
+    "mAP50": 77.52,
+    "mAP75": 51.54,
+    "per_class_ap75": {
+      "car": 38.04,
+      "bus": 61.94,
+      "motorbike": 41.58,
+      "train": 64.59
+    }
+  },
+  "joint_baseline": {
+    "label": "Joint Baseline (Hard Sharing)",
+    "mAP50": 77.88,
+    "mAP75": 50.68,
+    "per_class_ap75": {
+      "car": 35.84,
+      "bus": 64.02,
+      "motorbike": 44.73,
+      "train": 58.14
+    }
+  },
+  "ablation_aligned_dbmtl": {
+    "label": "Ablation: + Stage-Wise Aligned-DB-MTL",
+    "mAP50": 77.98,
+    "mAP75": 49.44,
+    "per_class_ap75": {
+      "car": 37.31,
+      "bus": 61.61,
+      "motorbike": 42.31,
+      "train": 56.54
+    }
+  },
+  "joint_improved_v3": {
+    "label": "Ablation: Stage-1 Bi-CTFF + SegVerify",
+    "mAP50": 79.99,
+    "mAP75": 51.95,
+    "per_class_ap75": {
+      "car": 35.93,
+      "bus": 65.35,
+      "motorbike": 44.27,
+      "train": 62.24
+    }
+  },
+  "joint_improved_v4": {
+    "label": "Ablation: Stage-2 ConvFC RoI (518K)",
+    "mAP50": 80.09,
+    "mAP75": 50.1,
+    "per_class_ap75": {
+      "car": 35.22,
+      "bus": 67.1,
+      "motorbike": 38.87,
+      "train": 59.21
+    }
+  },
+  "ablation_dualbridge_dbmtl": {
+    "label": "Ablation: DualBridge-MTL + Global DB-MTL",
+    "mAP50": 79.14,
+    "mAP75": 55.13,
+    "per_class_ap75": {
+      "car": 39.25,
+      "bus": 66.53,
+      "motorbike": 50.97,
+      "train": 63.75
+    }
+  },
+  "dualbridge_mtl": {
+    "label": "DualBridge-MTL (Ours \u2014 Canonical)",
+    "mAP50": 79.38,
+    "mAP75": 58.26,
+    "per_class_ap75": {
+      "car": 40.65,
+      "bus": 69.89,
+      "motorbike": 51.45,
+      "train": 71.05
+    }
+  }
+}

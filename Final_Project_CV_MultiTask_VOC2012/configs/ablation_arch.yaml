@@ -1,0 +1,22 @@
+_base_: base.yaml
+experiment_name: ablation_arch
+task_mode: joint
+
+model:
+  use_shared_fpn: false
+  use_task_adapters: true
+  use_cross_task_fusion: true
+
+loss:
+  det_weight: 1.0
+  seg_weight: 1.0
+  seg_aux_weight: 1.0
+  use_box_aware_seg: false
+  use_db_mtl: false
+  use_pcgrad: false
+
+eval:
+  seg_verify_alpha: 0.0
+
+train:
+  log_grad_conflict: true

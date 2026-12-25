@@ -1,0 +1,14 @@
+_base_: base.yaml
+experiment_name: det_only
+task_mode: det_only
+
+model:
+  use_shared_fpn: false
+  use_cross_task_fusion: false
+
+loss:
+  det_weight: 1.0
+  seg_weight: 0.0
+
+train:
+  log_grad_conflict: false

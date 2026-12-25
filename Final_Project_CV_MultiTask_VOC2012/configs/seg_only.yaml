@@ -1,0 +1,14 @@
+_base_: base.yaml
+experiment_name: seg_only
+task_mode: seg_only
+
+model:
+  use_shared_fpn: false
+  use_cross_task_fusion: false
+
+loss:
+  det_weight: 0.0
+  seg_weight: 1.0
+
+train:
+  log_grad_conflict: false

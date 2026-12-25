@@ -1,0 +1,17 @@
+_base_: base.yaml
+experiment_name: joint_baseline
+task_mode: joint
+
+model:
+  use_shared_fpn: false
+  use_cross_task_fusion: false
+
+loss:
+  det_weight: 1.0
+  seg_weight: 1.0
+  use_box_aware_seg: false
+  use_db_mtl: false
+  use_pcgrad: false
+
+train:
+  log_grad_conflict: true

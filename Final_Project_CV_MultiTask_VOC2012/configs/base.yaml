@@ -1,0 +1,70 @@
+# Shared configuration across all v3 experimental settings (fixed seed=42, frozen split, 320x320)
+seed: 42
+deterministic: true
+
+data:
+  voc_root: data/VOCdevkit/VOC2012
+  manifest_path: manifests/voc2012_4class_splits.json
+  img_size: 320
+  batch_size: 8
+  val_batch_size: 16
+  num_workers: 4
+  exclude_difficult_train: false
+  hflip_prob: 0.5
+  scale_jitter_prob: 0.7
+  scale_range: [0.75, 1.25]
+  color_jitter_prob: 0.8
+
+model:
+  backbone: resnet34
+  pretrained: true
+  fpn_channels: 128
+  bridge_channels: 32
+  num_det_classes: 4
+  num_seg_classes: 5
+  det_num_convs: 2
+  seg_dropout: 0.1
+  use_shared_fpn: false
+  use_task_adapters: false
+  use_cross_task_fusion: false
+  use_ppm: true
+  use_c1_skip: true
+  use_qfl: true
+  det_strides: [4, 8, 16, 32]
+
+train:
+  epochs: 80
+  optimizer: adamw
+  lr: 2.5e-4
+  backbone_lr_mult: 0.2
+  weight_decay: 1.0e-4
+  warmup_epochs: 4
+  scheduler: cosine
+  ema_decay: 0.99
+  amp: true
+  grad_clip_norm: 5.0
+  eval_interval: 2
+  log_grad_conflict: true
+  grad_log_every_n_steps: 14
+
+loss:
+  det_weight: 1.0
+  seg_weight: 1.0
+  det_cls_weight: 1.0
+  det_reg_weight: 1.5
+  det_ctr_weight: 0.5
+  seg_ce_weight: 1.0
+  seg_dice_weight: 1.0
+  seg_aux_weight: 0.25
+  use_box_aware_seg: false
+  box_seg_beta: 0.5
+  use_db_mtl: false
+  db_mtl_beta: 0.9
+  use_pcgrad: false
+
+eval:
+  score_thresh: 0.05
+  nms_iou_thresh: 0.5
+  max_dets_per_img: 100
+  map_iou_thresh: 0.5
+  seg_verify_alpha: 0.0

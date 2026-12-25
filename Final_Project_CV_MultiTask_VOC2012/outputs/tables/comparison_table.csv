@@ -1,0 +1,11 @@
+experiment,label,params_M,fps,ms_per_img,best_epoch,train_sec,mAP50,delta_map_vs_st,delta_map_vs_jb,ap_car,ap_bus,ap_motorbike,ap_train,mIoU_fg4,delta_miou_vs_st,delta_miou_vs_jb,mIoU_all5,avg_mtl,iou_bg,iou_car,iou_bus,iou_motorbike,iou_train
+det_only,Detection Only (P2–P5 + QFL),22.6,36.16,27.66,62,3054.68,77.52,-0.0,-0.36,63.15,81.92,78.06,86.95,,,,,,,,,,
+seg_only,Segmentation Only (PPM-UNet + C1),22.98,198.2,5.05,78,2411.99,,,,,,,,83.37,0.0,0.14,85.78,,95.42,83.84,90.12,77.11,82.39
+joint_baseline,"Joint Baseline (Hard Sharing, Static 1:1)",24.29,129.06,7.75,54,955.19,77.88,0.36,-0.0,63.71,83.28,78.11,86.45,83.23,-0.14,0.0,85.6,80.56,95.1,84.53,88.94,78.23,81.21
+ablation_dbmtl,Ablation: + Global Smoothed DB-MTL,24.29,129.24,7.74,52,1112.21,77.19,-0.33,-0.69,64.09,82.24,79.59,82.85,83.01,-0.36,-0.22,85.44,80.1,95.17,84.56,88.61,78.52,80.33
+ablation_aligned_dbmtl,Ablation: + Stage-Wise Aligned-DB-MTL,24.29,127.69,7.83,52,1160.14,77.98,0.46,0.1,63.3,82.92,79.8,85.89,83.16,-0.21,-0.07,85.55,80.57,95.12,84.17,87.25,80.08,81.13
+ablation_arch,Ablation: + Adapters & Prob-Bi-CTFF (Static 1:1),24.68,112.66,8.88,52,1045.88,78.65,1.13,0.77,66.68,83.0,79.3,85.61,83.44,0.07,0.21,85.76,81.05,95.04,84.96,87.78,77.34,83.66
+joint_improved_v3,Ablation: Stage-1 Bi-CTFF + DB-MTL + SegVerify,24.68,112.9,8.86,70,1318.31,79.99,2.47,2.11,65.28,86.57,82.7,85.39,83.59,0.22,0.36,85.9,81.79,95.14,84.54,88.49,80.11,81.2
+joint_improved_v4,Ablation: Stage-2 ConvFC RoI (518K) + DB-MTL,25.22,83.2,12.02,24,1666.81,80.09,2.57,2.21,64.94,85.49,82.29,87.65,83.95,0.58,0.72,86.15,82.02,94.94,84.66,88.76,80.15,82.25
+ablation_dualbridge_dbmtl,Ablation: DualBridge-MTL + Global DB-MTL,24.76,82.25,12.16,62,1686.87,79.14,1.62,1.26,63.63,82.63,82.18,88.11,82.96,-0.41,-0.27,85.43,81.05,95.28,84.71,86.25,80.5,80.39
+dualbridge_mtl,DualBridge-MTL (Ours — Canonical),24.76,82.29,12.15,70,1714.75,79.38,1.86,1.5,63.84,85.35,80.57,87.76,84.16,0.79,0.93,86.4,81.77,95.37,85.39,89.47,80.2,81.59

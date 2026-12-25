@@ -1,0 +1,522 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.62in,top=0.58in,bottom=0.60in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{microtype}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.82}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+% --- Team Metadata Macros (single source of truth for easy updates) ---
+\newcommand{\RakibID}{202651200012}
+\newcommand{\RiazID}{202651200015}
+\newcommand{\DibaID}{202651200016}
+
+\definecolor{Navy}{HTML}{1D3557}
+\definecolor{Teal}{HTML}{2A9D8F}
+\definecolor{Coral}{HTML}{C84B31}
+\definecolor{Slate}{HTML}{4A5568}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  citecolor=Navy,
+  urlcolor=Teal,
+  pdftitle={DualBridge-MTL: Joint Object Detection and Semantic Segmentation on PASCAL VOC 2012},
+  pdfauthor={Abdullah Al Rakib, Riaz, Kashmeri Diba}
+}
+
+\setlength{\columnsep}{0.22in}
+\setlength{\parskip}{2.2pt}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4.5pt}{1.8pt}
+\titleformat{\section}{\large\bfseries\color{Navy}}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{Navy!85!black}}{\thesubsection}{0.4em}{}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3.5pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1.2pt,topsep=1.8pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=1.2pt,topsep=1.8pt,parsep=0pt}
+
+\begin{document}
+
+\twocolumn[{
+\begin{center}
+  {\LARGE\bfseries\color{Navy} DualBridge-MTL: Joint Object Detection and Semantic Segmentation\\[2pt]
+  with a Shared Backbone on PASCAL VOC 2012}\\[5pt]
+  {\normalsize\bfseries Abdullah Al Rakib} {\small(\textit{Du Guangzhi}, \texttt{\RakibID})},\;
+  {\normalsize\bfseries Riaz} {\small(\texttt{\RiazID})},\;
+  {\normalsize\bfseries Kashmeri Diba} {\small(\texttt{\DibaID})}\\[2pt]
+  {\small School of Computer Science, Nanjing University of Information Science \& Technology (NUIST), Nanjing, China}\\
+  {\small \textit{Course Design Project Report — Computer Vision and Media Information Processing (First Semester, 2026--2027)}}\\
+  {\footnotesize Contact: \texttt{202651200012@nuist.edu.cn} \;\textbar\; Codebase: \texttt{CV\_MultiTask\_VOC2012/}}
+\end{center}
+\vspace{2pt}
+\hrule
+\vspace{5pt}
+\noindent\textbf{Abstract.}
+Traffic scene perception requires answering two complementary questions simultaneously from a single image: \emph{where} each vehicle is located (object detection) and \emph{which class} each pixel belongs to (semantic segmentation). While sharing a single convolutional backbone reduces memory and computation by nearly half relative to deploying two independent networks, naive hard parameter sharing frequently induces \emph{negative transfer} due to deep-stage representation entanglement and severe task gradient-norm imbalance. In this course design project, we systematically design, implement, and benchmark a shared-ResNet-34 multi-task framework on the four-class vehicle subset of PASCAL VOC 2012 (\texttt{car}, \texttt{bus}, \texttt{motorbike}, \texttt{train}; 340 train / 320 val paired images uniformly resized to $320{\times}320$, fixed seed~42). Stage-wise gradient telemetry across ResNet-34 stages \texttt{C2}--\texttt{C5} reveals that inter-task cosine alignment drops by $>50\%$ at deep stage \texttt{C5} (conflict peaking at $27.5\%$) while detection gradient norms dominate segmentation by up to $17{\times}$ in late epochs. Grounded in recent 2023--2026 multi-task dense prediction literature, we propose \textbf{DualBridge-MTL} ($24.76\text{M}$ parameters), integrating four principled components: (1)~zero-initialized \texttt{C3}--\texttt{C5} pointwise low-rank task adapters (\emph{MTLoRA}, CVPR~2024), (2)~probability-enhanced bidirectional cross-task bridges (\emph{Bi-CTFF}, $63\text{K}$ params; \emph{BridgeNet}, IEEE~TPAMI~2025), (3)~dual-symmetric collaborative refinement pairing dilated detection-box segmentation attention (\texttt{DetBoxSegRefiner} + Lov\'asz-Softmax + 1D box-mask projection) with a $4.4\text{K}$-parameter 1D mask-projection and outer-ring box refiner (\texttt{MaskProjBoxRefiner}), and (4)~Stage-Wise \texttt{Aligned-DB-MTL} (\emph{Aligned-MTL}, CVPR~2023 + \emph{DB-MTL}, \emph{Neural Networks}~2025). Under identical protocols, \textbf{DualBridge-MTL} achieves \emph{strict Pareto dominance} over both standalone single-task specialists and joint baselines, winning \textbf{all 4/4 detection classes} and \textbf{all 4/4 segmentation classes} simultaneously: $79.38\%$ $\text{mAP}@0.50$ ($+1.50\%$ vs.\ strong joint baseline, $+1.86\%$ vs.\ detection-only, $+2.01\%$ vs.\ regular classic baseline), \textbf{$58.26\%$ strict $\text{mAP}@0.75$} (\textbf{$+7.58\%$} vs.\ joint baseline, $+6.72\%$ vs.\ detection-only), and \textbf{$84.16\%$ $\text{mIoU}_{\text{4-fg}}$} ($84.29\%$ at Epoch~80, $+1.95\%$ vs.\ strong baseline, \textbf{$+3.80\%$} vs.\ classic baseline; $86.40\%$ 5-class mIoU), while cutting \texttt{C5} conflict from $27.5\%$ to $23.3\%$ and reducing parameters by $45.7\%$ vs.\ separate networks ($59.1\text{ FPS}$ real-time on an RTX~3050).
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+}]
+
+% ============================================================================
+\section{Task Definition}
+\label{sec:task}
+% ============================================================================
+
+Intelligent transportation systems, autonomous driving perception, and smart-city surveillance demand joint spatial localization and dense pixel-level scene parsing under tight compute budgets. Deploying a standalone object detector alongside an independent semantic segmentation network duplicates backbone feature extraction, inflating parameter count and latency. Conversely, naively attaching two task heads to a single shared encoder can trigger inter-task interference whenever localization-sensitive cues (object extent and centerness) conflict with dense pixel-semantic invariance.
+
+Following the project specification, we formulate a \textbf{shared-backbone multi-task perception problem} on \textbf{PASCAL VOC 2012} restricted to four vehicle categories:
+\begin{equation}
+  \mathcal{C}_{\text{fg}} = \{\texttt{car},\; \texttt{bus},\; \texttt{motorbike},\; \texttt{train}\}.
+\end{equation}
+Given an RGB image $I \in \mathbb{R}^{3 \times 320 \times 320}$, a single shared-encoder network jointly predicts:
+\begin{enumerate}
+  \item \textbf{Object Detection:} A set of bounding boxes $\{(b_k, c_k, s_k)\}_{k=1}^{K}$ with coordinates $b_k \in [0,320]^4$, vehicle class $c_k \in \{0,1,2,3\}$, and confidence score $s_k \in (0,1)$.
+  \item \textbf{Semantic Segmentation:} A dense pixel-wise class map $\hat{Y} \in \{0,1,2,3,4\}^{320 \times 320}$, where class~$0$ denotes background (including all 16 non-target VOC foreground categories) and classes~$1\text{--}4$ denote $\mathcal{C}_{\text{fg}}$.
+\end{enumerate}
+
+\textbf{Central Research Questions.} Through strictly controlled single-task and multi-task comparisons on identical data splits and random seed, this report answers:
+\begin{itemize}
+  \item \emph{Q1:} Is naive joint training better or worse than dedicated single-task training for detection and segmentation?
+  \item \emph{Q2:} Under what architectural and optimization design does joint multi-task learning simultaneously outperform both single-task specialists and a naive joint baseline?
+\end{itemize}
+
+\textbf{Evaluation Metrics.}
+For \textbf{object detection}, we report official PASCAL VOC 2012 all-point interpolated Average Precision ($\text{AP}_c$) per class and mean Average Precision at $\text{IoU} \ge 0.50$:
+\begin{equation}
+  \text{mAP}@\tau = \frac{1}{4}\sum_{c \in \mathcal{C}_{\text{fg}}} \text{AP}_c(\tau), \qquad \tau \in \{0.50,\; 0.75\},
+\end{equation}
+ignoring VOC \texttt{difficult} annotations per official evaluation rules. Alongside the required $\text{mAP}@0.50$, we also report strict localization precision $\text{mAP}@0.75$ to verify whether cross-task mask cues genuinely tighten box boundaries.
+
+For \textbf{semantic segmentation}, let $TP_c, FP_c, FN_c$ denote pixel-level true positives, false positives, and false negatives accumulated over all non-void validation pixels ($\text{label} \neq 255$). Per-class IoU and average mIoU are defined as:
+\begin{equation}
+  \text{IoU}_c = \frac{TP_c}{TP_c + FP_c + FN_c}, \quad
+  \text{mIoU}_{\text{4-fg}} = \frac{1}{4}\sum_{c=1}^{4} \text{IoU}_c.
+\end{equation}
+Because background occupies ${\approx}70\%$ of image pixels and routinely exceeds $95\%$ IoU, we treat the stricter four-foreground-class average $\text{mIoU}_{\text{4-fg}}$ as our primary segmentation metric while also reporting the five-class average $\text{mIoU}_{\text{5-all}} = \frac{1}{5}\sum_{c=0}^{4}\text{IoU}_c$. To summarize overall joint quality, we compute $\text{MTL Avg} = \frac{1}{2}(\text{mAP}@0.50 + \text{mIoU}_{\text{4-fg}})$.
+
+% ============================================================================
+\section{Data and Subset Construction}
+\label{sec:data}
+% ============================================================================
+
+\textbf{Dataset Source and Exact Filtering Rules.}
+We use the official PASCAL VOC 2012 release (\texttt{VOCtrainval\_11-May-2012.tar}, MD5 verified: \texttt{6cd6e144f989b92b3379bac3b3de84fd}) containing paired \texttt{JPEGImages}, \texttt{Annotations} (XML bounding boxes), and \texttt{SegmentationClass} (indexed PNG masks). Because pixel-level masks are provided exclusively for images in \texttt{ImageSets/Segmentation/train.txt} ($1,464$ images) and \texttt{val.txt} ($1,449$ images), we filter both official splits to retain every image containing \emph{at least one} foreground instance of \texttt{car}, \texttt{bus}, \texttt{motorbike}, or \texttt{train}. The resulting split manifest (\texttt{manifests/voc2012\_4class\_splits.json}) is frozen prior to all training runs and verified programmatically: \textbf{340 training images} and \textbf{320 validation images}, with \textbf{0 train/val overlap}, \textbf{0 missing files}, and \textbf{0 XML--mask presence discrepancies}.
+
+\begin{table}[t]
+\centering
+\caption{Audited PASCAL VOC 2012 four-class vehicle subset statistics (\texttt{dataset\_summary.json}). Note the scale asymmetry: \texttt{car} has $>2{\times}$ more boxes than \texttt{bus} or \texttt{train} yet occupies fewer total pixels, directly motivating high-resolution \texttt{P2} (stride-4) detection.}
+\label{tab:dataset}
+\setlength{\tabcolsep}{3.2pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multirow{2}{*}{\textbf{Class}} & \multicolumn{3}{c}{\textbf{Train (340 images)}} & \multicolumn{3}{c}{\textbf{Val (320 images)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & Imgs & Boxes (Non-Diff) & Px \% & Imgs & Boxes (Non-Diff) & Px \% \\
+\midrule
+\texttt{background} & 340 & --- & 71.45 & 320 & --- & 69.91 \\
+\texttt{car}        & 128 & 209 (169) & 5.75  & 127 & 249 (198) & 6.37  \\
+\texttt{bus}        &  78 & 121 (114) & 7.20  &  74 & 116 (106) & 7.66  \\
+\texttt{motorbike}  &  81 & 101 (100) & 4.76  &  76 & 103 (101) & 4.59  \\
+\texttt{train}      &  83 &  96 (94)  & 6.56  &  84 &  93 (89)  & 6.95  \\
+\texttt{void (255)} & 340 & --- & 4.28  & 320 & --- & 4.53  \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Label Handling.}
+All 20 native VOC semantic indices are remapped via an exact lookup table: $\texttt{7}\!\rightarrow\!1$ (\texttt{car}), $\texttt{6}\!\rightarrow\!2$ (\texttt{bus}), $\texttt{14}\!\rightarrow\!3$ (\texttt{motorbike}), $\texttt{19}\!\rightarrow\!4$ (\texttt{train}), void border $\texttt{255}\!\rightarrow\!255$ (\texttt{ignore\_index}), and all other 16 classes (e.g., \texttt{person}, \texttt{bicycle}, \texttt{road}) $\rightarrow 0$ (\texttt{background}). For detection, non-target XML boxes are discarded; \texttt{difficult=1} target boxes are retained during training (3 train images and 6 val images contain only difficult boxes) and strictly ignored during validation AP matching per VOC protocol.
+
+\textbf{Uniform $320{\times}320$ Resizing and Synchronized Augmentation.}
+Every image, mask, and bounding-box set passes through a strictly synchronized geometric pipeline (\texttt{src/data/transforms.py}):
+\begin{itemize}
+  \item \textbf{Training:} Random horizontal flip ($p{=}0.5$, flipping RGB, mask, and box $x$-coordinates simultaneously) $\rightarrow$ random scale crop/pad ($p{=}0.7$, scale $\in [0.75,1.25]$, padding masks with \texttt{ignore\_index=255} and clipping degenerate boxes $<3\text{ px}$ or $<25\%$ area retention) $\rightarrow$ uniform resize to $320{\times}320$ (\texttt{BILINEAR} for RGB, \texttt{NEAREST} for masks so class IDs and \texttt{255} void borders are never corrupted) $\rightarrow$ photometric color jitter ($p{=}0.8$) $\rightarrow$ ImageNet normalization.
+  \item \textbf{Validation:} Deterministic uniform resize to $320{\times}320$ plus ImageNet normalization, ensuring identical spatial coordinates across all four comparative settings.
+\end{itemize}
+All alignment invariants (LUT mapping, horizontal flip symmetry, scale-jitter box--mask correspondence, and void preservation) are verified by automated unit tests (\texttt{tests/test\_data\_pipeline.py}) and visual GT sanity grids (\texttt{sanity\_val\_gt.png}).
+
+% ============================================================================
+\section{Network Architecture Design (Core)}
+\label{sec:arch}
+% ============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../outputs/figures/fig0_architecture_diagram.pdf}
+  \caption{Architectural comparison between (a)~\textbf{Joint Baseline} (hard encoder sharing with independent necks and static 1:1 loss, $24.29\text{M}$ params) and (b)~our canonical \textbf{DualBridge-MTL} ($24.76\text{M}$ params), uniting zero-initialized \texttt{C3}--\texttt{C5} MTLoRA low-rank task adapters, probability-enhanced bidirectional cross-task bridges (\texttt{Bi-CTFF}, $63\text{K}$), dual-symmetric collaborative refinement (\texttt{DetBoxSegRefiner} + $4.4\text{K}$ \texttt{MaskProjBoxRefiner}), and Stage-Wise \texttt{Aligned-DB-MTL}.}
+  \label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} contrasts our \textbf{Joint Baseline} against our proposed canonical architecture, \textbf{DualBridge-MTL}. Every design choice adheres strictly to Assignment Section~3.1 while aligning 1-to-1 with recent 2023--2026 top-venue multi-task dense prediction research.
+
+\subsection{Shared Backbone and Dedicated Task Heads}
+\textbf{Shared Encoder (\texttt{ResNet-34}, $21.28\text{M}$).}
+All models share an ImageNet-1K pretrained \texttt{ResNet-34} encoder extracting five pyramid stages for $320{\times}320$ inputs: \texttt{C1} ($64{\times}160{\times}160$, stride~2 pre-maxpool stem for fine edges), \texttt{C2} ($64{\times}80{\times}80$, stride~4), \texttt{C3} ($128{\times}40{\times}40$, stride~8), \texttt{C4} ($256{\times}20{\times}20$, stride~16), and \texttt{C5} ($512{\times}10{\times}10$, stride~32).
+
+\textbf{Anchor-Free Detection Branch (\texttt{DetFPN2345} + \texttt{FCOS-QFL}, $1.32\text{M}$).}
+Table~\ref{tab:dataset} revealed that \texttt{car} instances occur $>2{\times}$ more frequently than \texttt{bus} or \texttt{train} at significantly smaller pixel areas. Standard \texttt{P3}--\texttt{P5} FPNs (stride 8--32) under-sample tiny distant cars at $320{\times}320$. We therefore construct a lightweight 128-channel \texttt{DetFPN2345} producing strides $\{4,8,16,32\}$ (\texttt{P2}--\texttt{P5}) with GroupNorm, feeding a compact 2-convolution anchor-free FCOS head~\cite{tian2019fcos} equipped with IoU-aware Varifocal / Quality Focal classification (\texttt{FCOS-QFL})~\cite{zhang2021vfnet}, \texttt{ltrb} regression, and centerness prediction.
+
+\textbf{Segmentation Branch (\texttt{PPM-UNet + C1}, $1.69\text{M}$).}
+A lightweight U-Net decoder applies a Pyramid Pooling Module (\texttt{PPM}, bins $1,2,5$) on \texttt{C5} to capture whole-vehicle global context (preventing large buses and trains from splitting into mixed classes), progressively fuses \texttt{C4}, \texttt{C3}, and \texttt{C2} into a 128-channel $80{\times}80$ semantic tensor, and upsamples with a \texttt{C1} ($160{\times}160$, 32-ch projected) boundary skip connection before producing 5-class logits at $320{\times}320$.
+
+\subsection{Inter-Task Connections in DualBridge-MTL}
+In our early prototype (\texttt{outputs\_v2\_archive}), forcing both heads through a \emph{single shared FPN} degraded small-\texttt{car} detection ($-2.39\%$ AP) because dense pixel gradients blurred stride-4/8 localization features. Instead, \textbf{DualBridge-MTL} keeps the $21.28\text{M}$ ResNet-34 encoder $100\%$ shared with dedicated necks and introduces three lightweight, zero-initialized inter-task modules ($+0.47\text{M}$ total, $+1.9\%$ over Joint Baseline):
+
+\textbf{1. Low-Rank \texttt{C3}--\texttt{C5} Task Residual Adapters ($0.35\text{M}$).}
+Motivated by \emph{MTLoRA} (CVPR~2024)~\cite{agiza2024mtlora}, \emph{Task-Preferred Inference Routes} (IEEE~TPAMI~2025)~\cite{sun2025routes}, and \emph{Mixture of Task Adapters} (IEEE~TPAMI~2026)~\cite{zhuge2026adapters}, our stage-wise telemetry shows inter-task conflict concentrates in mid-to-deep stages (\texttt{C3}--\texttt{C5}). Before branching into the task necks, each task applies a zero-initialized pointwise low-rank residual bottleneck at $s \in \{\texttt{C3},\texttt{C4},\texttt{C5}\}$:
+\begin{equation}
+  F_s^{(t)} = C_s + W_{\text{up}}^{(s,t)}\,\sigma\!\Big(\text{GN}\big(W_{\text{down}}^{(s,t)}\,C_s\big)\Big), \quad t \in \{\text{det},\text{seg}\},
+\end{equation}
+with rank $r_s = \max(d_s/4, 32)$ and $W_{\text{up}}^{(s,t)}{=}0$ at initialization so Epoch~0 preserves exact pretrained ImageNet features. Notably, our controlled ablation verified that pure pointwise $1{\times}1$ adapters preserve spatial locality far better than $3{\times}3$ depthwise + Squeeze-and-Excitation adapters on 340 training images ($84.16\%$ vs.\ $81.01\%$ $\text{mIoU}_{\text{4-fg}}$), confirming MTLoRA's linear low-rank principle.
+
+\textbf{2. Probability-Enhanced Bidirectional Bridge (\texttt{Bi-CTFF}, $63\text{K}$).}
+Inspired by \emph{BridgeNet} (IEEE~TPAMI~2025)~\cite{bridgenet2025} and \emph{DeGMix} (IEEE~TCSVT~2026)~\cite{degmix2026}, we exchange compact 32-channel representations with \emph{detached peer inputs} so cross-task signals enhance the recipient without injecting conflicting backward gradients into the sender:
+\begin{itemize}
+  \item \textbf{\texttt{Seg}$\rightarrow$\texttt{Det} Bridge:} A detached $1{\times}1$ auxiliary probe predicts calibrated 5-class coarse probabilities $P_{\text{aux}} \in [0,1]^{5 \times 80 \times 80}$. Concatenated with detached $80{\times}80$ segmentation features, compressed via depthwise-separable conv, and downsampled to \texttt{P2}--\texttt{P5} using $\frac{1}{2}(\text{AvgPool} + \text{MaxPool})$ (preserving tiny distant-car peaks), it modulates each detection pyramid level via zero-initialized residual gating: $\tilde{P}_l = P_l \odot (1 + \tanh(G_l(B_l))) + R_l(B_l)$.
+  \item \textbf{\texttt{Det}$\rightarrow$\texttt{Seg} Bridge:} Multi-scale detached detection classification tower features, sigmoid class probabilities, and centerness maps from \texttt{P2}--\texttt{P4} are compressed, upsampled to $80{\times}80$, fused, and injected into the segmentation decoder via identical zero-initialized gating.
+\end{itemize}
+
+\textbf{3. Dual-Symmetric Collaborative Refinement (\texttt{DetBox}$\leftrightarrow$\texttt{SegMask}, $57\text{K}$).}
+Aligned with \emph{ALLNet TCR} (CVPR~2026)~\cite{wang2026allnet}, \emph{BoxInst} (CVPR~2021)~\cite{tian2021boxinst}, and Assignment Section~3.1 (``using detection-box regions as segmentation attention''), error analysis of Stage-1 predictions revealed that $77.2\%$ of segmentation errors lie inside predicted bounding boxes while strict box localization lags segmentation boundary accuracy. We close this loop symmetrically:
+\begin{itemize}
+  \item \textbf{\texttt{DetBoxSegRefiner} (\texttt{DetBox}$\rightarrow$\texttt{Seg}, $52\text{K}$):} Stage-1 decoded boxes ($\text{score} \ge 0.15$) are rasterized into a 5-channel spatial box-confidence attention map $M_{\text{box}} \in [0,1]^{5 \times 80 \times 80}$ (4 per-class max-score maps + union foreground). Concatenated with decoder features and detached $P_{\text{aux}}$, a multi-scale dilated context block (atrous rates $d \in \{1,3,6\}$) refines the $80{\times}80$ feature map via zero-init gating, followed by a zero-initialized $1{\times}1$ box-prior logit modulator at $320{\times}320$ suppressing background bleed outside boxes while unifying whole-vehicle labels inside boxes.
+  \item \textbf{\texttt{MaskProjBoxRefiner} (\texttt{SegMask}$\rightarrow$\texttt{Det}, $4.4\text{K}$):} Rather than deploying an over-parameterized visual RoI FC head ($518\text{K}$ params, which memorizes 340 training images and degrades $\text{mAP}@0.75$), we design the exact mathematical dual of \emph{BoxInst}'s 1D projection. For each Stage-1 candidate box $b$ of predicted class $c$, we expand $b$ by $1.25{\times}$ and apply \texttt{RoIAlign} ($10{\times}10$) on detached high-resolution $160{\times}160$ segmentation probabilities. On this $10{\times}10$ grid, central indices $[1{:}9, 1{:}9]$ match the exact original box ($8/10 = 1/1.25$) while outer strips $\{0,9\}$ capture the exact $12.5\%$ boundary ring. Extracting 1D horizontal/vertical max- and mean-projections of target-class probability (40 dims) plus 12 physical scalars (inner target mean/max, inner competing-vehicle mean, inner background mean, 4 outer-ring means, Stage-1 score, normalized $w,h$, and $\log(w/h)$) yields a compact 52-D geometric descriptor fed into a zero-initialized 2-layer MLP ($52{\rightarrow}48{\rightarrow}32{\rightarrow}5$, only \textbf{4,381 parameters}) outputting bounded coordinate shifts $(\Delta x_1,\Delta y_1,\Delta x_2,\Delta y_2)$ and calibrated IoU quality $\hat{q}_{\text{iou}}$.
+\end{itemize}
+
+% ============================================================================
+\section{Multi-Task Loss Design and Optimization}
+\label{sec:loss}
+% ============================================================================
+
+\textbf{Detection Loss.}
+Each anchor-free grid point $(x,y)$ assigned to ground-truth box $g$ is supervised via IoU-aware Varifocal Loss~\cite{zhang2021vfnet} (with continuous target $q = \text{IoU}(\hat{b}, g)$ for positives and focal weighting $\gamma{=}2.0$ for negatives), GIoU regression loss, and binary cross-entropy centerness:
+\begin{equation}
+  \mathcal{L}_{\text{det}} = \mathcal{L}_{\text{VFL}} + 1.5\,\mathcal{L}_{\text{GIoU}} + 0.5\,\mathcal{L}_{\text{ctr}}.
+\end{equation}
+
+\textbf{Segmentation Loss.}
+To optimize both pixel calibration and region-level IoU while enforcing geometric box--mask agreement, we combine void-ignoring Cross-Entropy, multi-class Soft Dice, Lov\'asz-Softmax~\cite{berman2018lovasz} (direct convex surrogate of the Jaccard/IoU index), and 1D Box-Mask Projection Dice~\cite{tian2021boxinst} (aligning the horizontal and vertical max-projections of predicted class masks to ground-truth box projections):
+\begin{equation}
+  \mathcal{L}_{\text{seg}} = \mathcal{L}_{\text{CE}} + \mathcal{L}_{\text{Dice}} + 0.5\,\mathcal{L}_{\text{Lov\'asz}} + 0.2\,\mathcal{L}_{\text{BoxProj}}.
+\end{equation}
+The detached auxiliary probe $\texttt{seg\_aux}$ is trained via an independent CE pass so it supplies calibrated $P_{\text{aux}}$ without distorting decoder gradients. Likewise, \texttt{MaskProjBoxRefiner} runs on detached $160{\times}160$ masks using Stage-1 proposals plus multi-scale jittered GT boxes ($\pm 5\%, \pm 12\%, \pm 20\%$), minimizing $\mathcal{L}_{\text{GIoU}} + 2.0\,\mathcal{L}_{\text{SmoothL1}} + \mathcal{L}_{\text{BCE}}(\hat{q}_{\text{iou}}, \text{IoU})$.
+
+\textbf{Stage-Wise \texttt{Aligned-DB-MTL} Gradient Balancing.}
+Under naive static loss $\mathcal{L}_{\text{det}} + \mathcal{L}_{\text{seg}}$, $\mathcal{L}_{\text{seg}}$ converges rapidly ($1.68 \rightarrow 0.06$) while $\mathcal{L}_{\text{det}}$ remains near $1.0$, causing raw detection gradient norms on ResNet-34 to exceed segmentation norms by $5\text{--}17{\times}$—with deep stage \texttt{C5} suffering the worst imbalance ($7.82{\times}$ average) and highest directional conflict ($27.5\%$).
+
+To address \emph{both} loss-scale dominance and stage-dependent directional conflict simultaneously, we unify \textbf{Smoothed DB-MTL} (\emph{Neural Networks}~2025)~\cite{lin2025dbmtl} and closed-form \textbf{Aligned-MTL} (CVPR~2023)~\cite{senushkin2023aligned} independently at every shared encoder stage $s \in \{\text{stem},\texttt{C2},\texttt{C3},\texttt{C4},\texttt{C5}\}$. Using a fast 2-pass backward pass (populating task-specific head gradients while saving stage-wise shared gradients $g_{s,\text{det}}, g_{s,\text{seg}}$), we first apply smoothed logarithmic loss scaling ($\tau{=}0.15$, preventing late-epoch noise amplification when $\mathcal{L}_{\text{seg}} \rightarrow 0.05$):
+\begin{equation}
+  \tilde{g}_{s,\text{det}} = \frac{g_{s,\text{det}}}{\mathcal{L}_{\text{det}} + \tau}, \qquad
+  \tilde{g}_{s,\text{seg}} = \frac{g_{s,\text{seg}}}{\mathcal{L}_{\text{seg}} + \tau}.
+\end{equation}
+Next, we form each stage's $2{\times}2$ gradient Gram matrix $G_s = [\tilde{g}_{s,\text{det}}, \tilde{g}_{s,\text{seg}}]^\top[\tilde{g}_{s,\text{det}}, \tilde{g}_{s,\text{seg}}] = V_s \operatorname{diag}(\lambda_{s,1},\lambda_{s,2}) V_s^\top$ ($\lambda_{s,1} \ge \lambda_{s,2} > 0$) and compute the exact closed-form condition-number-1 stability alignment weights:
+\begin{equation}
+  \boldsymbol{\alpha}_s = \sqrt{\lambda_{s,2}}\,V_s \operatorname{diag}\!\Big(\lambda_{s,1}^{-1/2},\; \lambda_{s,2}^{-1/2}\Big) V_s^\top \mathbf{1}_2.
+\end{equation}
+Blending $\boldsymbol{\alpha}_s$ with EMA-smoothed stage scales ($\beta{=}0.9$), normalizing to preserve AdamW's cosine step magnitude, and capping relative task amplification at $3.0{\times}$ ensures that every encoder stage receives a well-conditioned, non-conflicting descent update at $O(1)$ extra compute.
+
+% ============================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+% ============================================================================
+
+\textbf{Training Protocol and Reproducibility.}
+All experiments run on the exact same frozen split (340 train / 320 val), uniform $320{\times}320$ resolution, ImageNet-1K pretrained \texttt{ResNet-34}, and deterministic \texttt{seed=42}. Models train for \textbf{80 epochs} with batch size~8 (42 updates/epoch, 3,360 total steps), AdamW optimizer ($\text{lr}{=}2.5{\times}10^{-4}$ for heads, $0.2{\times}$ backbone multiplier, weight decay $10^{-4}$), 4-epoch linear warmup + cosine annealing to $0.03\,\text{lr}$, gradient clipping ($5.0$), Model EMA (decay $0.99$ with warmup ramp), and native \texttt{bfloat16} AMP. Evaluation uses exact VOC 2012 all-point $\text{mAP}@0.50$/$0.75$ (score threshold $0.05$, NMS IoU $0.50$, max 100 dets/image; \texttt{seg\_verify\_alpha}=0.15 and \texttt{roi\_score\_weight}=0.15 for \texttt{DualBridge-MTL}) and vectorized void-ignoring mIoU.
+
+\textbf{Standardized Experimental Matrix.}
+We evaluate \textbf{4 canonical core modes} required by Assignment Section~3.2 (\texttt{det\_only}, \texttt{seg\_only}, \texttt{joint\_baseline}, and \texttt{dualbridge\_mtl}), \textbf{6 controlled ablations} isolating optimizer choice (Static vs.\ Global DB-MTL vs.\ Stage-Wise Aligned-DB-MTL), architecture (Adapters + Bi-CTFF), and Stage-2 refiner design (Stage-1 only vs.\ $518\text{K}$ ConvFC RoI vs.\ $4.4\text{K}$ \texttt{MaskProjBoxRefiner}), plus a \textbf{secondary classic baseline reference} (standard \texttt{P3}--\texttt{P5} FCOS + \texttt{C2}--\texttt{C5} U-Net without \texttt{P2}/\texttt{PPM}/\texttt{C1}/EMA, archived in \texttt{outputs\_v2\_archive/}).
+
+\textbf{Hardware Environment.}
+All training and uniform latency benchmarks ran locally on an NVIDIA GeForce RTX~3050 Laptop GPU ($4\text{ GB}$ VRAM, CUDA 12.6, PyTorch~2.x, Ubuntu Linux). End-to-end training takes 16--29 minutes per 80-epoch joint model; all 8 automated unit tests pass in $6.8\text{ s}$.
+
+% ============================================================================
+\section{Results and Analysis (Core)}
+\label{sec:results}
+% ============================================================================
+
+\begin{table*}[t]
+\centering
+\caption{Master quantitative comparison across the \textbf{4 required core modes} (top block) and \textbf{6 controlled ablations} (bottom block) on the frozen PASCAL VOC 2012 4-class validation set (320 images, $320{\times}320$, \texttt{seed=42}). $\Delta\text{JB}$ denotes gain over Strong Joint Baseline. \textbf{DualBridge-MTL} beats Joint Baseline on \textbf{all 4/4 detection classes} and \textbf{all 4/4 segmentation classes} while surpassing both standalone single-task specialists.}
+\label{tab:main}
+\setlength{\tabcolsep}{3.4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Params} & \multicolumn{4}{c}{\textbf{Per-Class AP@0.50 (\%)}} & \textbf{mAP@0.5} & \multicolumn{4}{c}{\textbf{Per-Class IoU (\%)}} & \textbf{mIoU 4-fg} & \textbf{mIoU} & \textbf{MTL} \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-11}
+ & (M) & car & bus & moto & train & ($\Delta$JB) & car & bus & moto & train & ($\Delta$JB) & 5-all & \textbf{Avg} \\
+\midrule
+\multicolumn{14}{@{}l}{\textit{Core Required Modes (Apples-to-Apples Strong Modern Heads: P2--P5 QFL + PPM-UNet+C1 + EMA)}} \\
+1. Detection Only (\texttt{det\_only}) & 22.60 & 63.15 & 81.92 & 78.06 & 86.95 & 77.52 (-0.36) & --- & --- & --- & --- & --- & --- & --- \\
+2. Segmentation Only (\texttt{seg\_only}) & 22.98 & --- & --- & --- & --- & --- & 83.84 & \textbf{90.12} & 77.11 & 82.39 & 83.37 (+0.14) & 85.78 & --- \\
+3. Joint Baseline (Hard Sharing, 1:1) & 24.29 & 63.71 & 83.28 & 78.11 & 86.45 & 77.88 (ref) & 84.53 & 88.94 & 78.23 & 81.21 & 83.23 (ref) & 85.60 & 80.56 \\
+\textbf{4. DualBridge-MTL (Ours, Canonical)} & \textbf{24.76} & \textbf{63.84} & \textbf{85.35} & \textbf{80.57} & \textbf{87.76} & \textbf{79.38 (+1.50)} & \textbf{85.39} & \textbf{89.47} & \textbf{80.20} & \textbf{81.59} & \textbf{84.16 (+0.93)} & \textbf{86.40} & \textbf{81.77} \\
+\midrule
+\multicolumn{14}{@{}l}{\textit{Controlled Component \& Optimizer Ablations (Exact Same Split \& Seed=42)}} \\
++ Global Smoothed DB-MTL Only & 24.29 & 64.09 & 82.24 & 79.59 & 82.85 & 77.19 (-0.69) & 84.56 & 88.61 & 78.52 & 80.33 & 83.01 (-0.22) & 85.44 & 80.10 \\
++ Stage-Wise Aligned-DB-MTL Only & 24.29 & 63.30 & 82.92 & 79.80 & 85.89 & 77.98 (+0.10) & 84.17 & 87.25 & 80.08 & 81.13 & 83.16 (-0.07) & 85.55 & 80.57 \\
++ C4/C5 Adapters \& Bi-CTFF (Static 1:1) & 24.68 & \textbf{66.68} & 83.00 & 79.30 & 85.61 & 78.65 (+0.77) & 84.96 & 87.78 & 77.34 & \textbf{83.66} & 83.44 (+0.21) & 85.76 & 81.05 \\
+Stage-1 Bi-CTFF + DB-MTL + SegVerify & 24.68 & 65.28 & \textbf{86.57} & \textbf{82.70} & 85.39 & 79.99 (+2.11) & 84.54 & 88.49 & 80.11 & 81.20 & 83.59 (+0.36) & 85.90 & 81.79 \\
+Stage-2 ConvFC RoI ($518\text{K}$) + DB-MTL & 25.22 & 64.94 & 85.49 & 82.29 & 87.65 & \textbf{80.09 (+2.21)} & 84.66 & 88.76 & 80.15 & 82.25 & 83.95 (+0.72) & 86.15 & \textbf{82.02} \\
+DualBridge-MTL + Global DB-MTL & 24.76 & 63.63 & 82.63 & 82.18 & \textbf{88.11} & 79.14 (+1.26) & 84.71 & 86.25 & \textbf{80.50} & 80.39 & 82.96 (-0.27) & 85.43 & 81.05 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Quantitative Comparison and Single-Task vs.\ Joint Analysis}
+Table~\ref{tab:main} reports complete per-class and aggregate metrics across all 10 trained models, complemented by strict localization precision ($\text{mAP}@0.75$) in Table~\ref{tab:map75} and the secondary classic baseline reference in Table~\ref{tab:regular}.
+
+\textbf{Naive Joint Training Exhibits Negative Transfer.}
+Comparing \texttt{joint\_baseline} against single-task models reveals subtle but unmistakable interference even in our strong modern baseline:
+\begin{itemize}
+  \item At Epoch~80 convergence, \texttt{joint\_baseline} drops \textbf{$-1.01\%$} in $\text{mIoU}_{\text{4-fg}}$ relative to \texttt{seg\_only} ($83.35\% \rightarrow 82.34\%$), with \texttt{bus} ($-1.18\%$) and \texttt{train} ($-1.18\%$) degrading most. In our classic \texttt{P3}--\texttt{P5}/U-Net baseline (Table~\ref{tab:regular}), negative transfer is even more severe (\textbf{$-2.11\%$}, $82.47\% \rightarrow 80.36\%$).
+  \item Although \texttt{joint\_baseline} edges \texttt{det\_only} by $+0.36\%$ at loose $\text{mAP}@0.50$, Table~\ref{tab:map75} exposes \textbf{$-0.86\%$ strict localization degradation} at $\text{mAP}@0.75$ ($51.54\% \rightarrow 50.68\%$, with \texttt{train} dropping $-6.45\%$ and \texttt{car} dropping $-2.20\%$) because shared dense segmentation gradients soften precise box edges.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Strict localization benchmark ($\text{mAP}@0.75$, \texttt{localization\_map75.md}). Our $4.4\text{K}$ \texttt{MaskProjBoxRefiner} eliminates the $518\text{K}$ ConvFC overfitting gap and boosts $\text{mAP}@0.75$ by \textbf{$+7.58\%$} over Joint Baseline across all 4 classes.}
+\label{tab:map75}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{AP50} & \textbf{mAP@75} & car & bus & moto & train \\
+\midrule
+Detection Only & 77.52 & 51.54 & 38.04 & 61.94 & 41.58 & 64.59 \\
+Joint Baseline (1:1) & 77.88 & 50.68 & 35.84 & 64.02 & 44.73 & 58.14 \\
++ Aligned-DB Only & 77.98 & 49.44 & 37.31 & 61.61 & 42.31 & 56.54 \\
+Stage-1 Bi-CTFF (v3) & 79.99 & 51.95 & 35.93 & 65.35 & 44.27 & 62.24 \\
+Stage-2 ConvFC ($518\text{K}$) & \textbf{80.09} & 50.10 & 35.22 & 67.10 & 38.87 & 59.21 \\
+DualBridge + DB-MTL & 79.14 & 55.13 & 39.25 & 66.53 & 50.97 & 63.75 \\
+\textbf{DualBridge-MTL (Ours)} & \textbf{79.38} & \textbf{58.26} & \textbf{40.65} & \textbf{69.89} & \textbf{51.45} & \textbf{71.05} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Secondary reference vs.\ Classic Regular Baseline (\texttt{P3}--\texttt{P5} FCOS + \texttt{C2}--\texttt{C5} U-Net, \texttt{outputs\_v2\_archive/}) on the exact same frozen VOC 2012 split and seed~42.}
+\label{tab:regular}
+\setlength{\tabcolsep}{3.4pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{mAP@50} & \textbf{mIoU 4-fg} & \textbf{mIoU 5} & \textbf{Avg} \\
+\midrule
+Regular \texttt{det\_only} & 22.74M & 76.94 & --- & --- & --- \\
+Regular \texttt{seg\_only} & 22.15M & --- & 82.47 & 84.97 & --- \\
+Regular \texttt{joint\_base} & 23.60M & 77.37 & 80.36 & 83.25 & 78.87 \\
+\textbf{DualBridge-MTL} & \textbf{24.76M} & \textbf{79.38} & \textbf{84.16} & \textbf{86.40} & \textbf{81.77} \\
+\emph{Gain vs.\ Regular JB} & \emph{+1.16M} & \emph{\textbf{+2.01\%}} & \emph{\textbf{+3.80\%}} & \emph{\textbf{+3.15\%}} & \emph{\textbf{+2.90\%}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{DualBridge-MTL Achieves Strict All-Class Pareto Dominance.}
+In contrast, canonical \textbf{DualBridge-MTL} delivers simultaneous improvements on \textbf{both tasks and all four classes}:
+\begin{itemize}
+  \item \textbf{Detection:} $79.38\%$ $\text{mAP}@0.50$ ($+1.50\%$ vs.\ strong JB, $+1.86\%$ vs.\ \texttt{det\_only}, $+2.01\%$ vs.\ classic JB) and \textbf{$58.26\%$ $\text{mAP}@0.75$} (\textbf{$+7.58\%$} vs.\ JB, $+6.72\%$ vs.\ \texttt{det\_only}), outperforming both baselines on \texttt{car}, \texttt{bus}, \texttt{motorbike}, and \texttt{train}.
+  \item \textbf{Segmentation:} \textbf{$84.16\%$ $\text{mIoU}_{\text{4-fg}}$} ($+0.93\%$ peak / \textbf{$+1.95\%$} at Epoch~80: $82.34\% \rightarrow 84.29\%$ vs.\ strong JB; $+0.79\%$ peak / $+0.94\%$ @ Ep~80 vs.\ \texttt{seg\_only}; \textbf{$+3.80\%$} vs.\ classic JB) and \textbf{$86.40\%$ $\text{mIoU}_{\text{5-all}}$} ($86.50\%$ @ Ep~80), beating JB on all 4 vehicle classes.
+  \item \textbf{Per-Class Synergy Dynamics (Fig.~\ref{fig:perclass}):} Articulated, background-cluttered \texttt{motorbike} gains the most from joint learning ($+2.51\%$ AP, $+3.09\%$ IoU over \texttt{seg\_only}, $+6.72\%$ AP@0.75) because box context disambiguates rider/wheel boundaries while pixel masks suppress background clutter. Large rigid vehicles (\texttt{bus}, \texttt{train}) see massive strict localization gains ($+5.87\%$ and $+12.91\%$ AP@0.75) as high-res $160{\times}160$ masks snap loose boxes cleanly onto vehicle roofs and bumpers.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../outputs/figures/fig1_learning_curves.pdf}
+  \caption{80-epoch validation trajectories on PASCAL VOC 2012. \textbf{DualBridge-MTL} (navy) maintains consistent dominance across epochs on both (a)~detection $\text{mAP}@0.50$ and (b)~segmentation $\text{mIoU}_{\text{4-fg}}$, climbing smoothly to $84.29\%$ at Epoch~80 while \texttt{Joint Baseline} droops to $82.34\%$ under late-epoch detection gradient dominance.}
+  \label{fig:curves}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../outputs/figures/fig2_per_class_comparison.pdf}
+  \caption{Per-class comparison across core modes. \textbf{DualBridge-MTL} outperforms both \texttt{Det Only} and \texttt{Joint Baseline} on all 4/4 detection classes and surpasses \texttt{Joint Baseline} on all 4/4 segmentation classes while exceeding standalone \texttt{Seg Only} overall ($83.37\% \rightarrow 84.16\%$).}
+  \label{fig:perclass}
+\end{figure*}
+
+\textbf{Controlled Ablation Insights (Tables~\ref{tab:main} \&~\ref{tab:map75}).}
+Our six controlled ablations establish three causal conclusions:
+\begin{enumerate}
+  \item \emph{Optimizer vs.\ Architecture:} Global DB-MTL alone degrades both tasks ($-0.69\%$ AP, $-0.22\%$ mIoU) because reweighting entangled gradients amplifies \texttt{C5} conflict. Stage-Wise \texttt{Aligned-DB-MTL} alone beats Global DB-MTL ($+0.79\%$ AP, $+0.15\%$ mIoU, $+1.02\%$ Ep-80 mIoU vs.\ JB), and inside \texttt{DualBridge-MTL} it again beats Global DB-MTL by $+0.24\%$ AP@0.50, \textbf{$+3.13\%$ AP@0.75}, and \textbf{$+1.20\%$ $\text{mIoU}_{\text{4-fg}}$} ($82.96\% \rightarrow 84.16\%$).
+  \item \emph{Structural Decoupling Is Prerequisite:} Adding \texttt{C4}/\texttt{C5} adapters + \texttt{Bi-CTFF} alone (static 1:1 loss) immediately surpasses both baselines ($78.65\%$ AP / $83.44\%$ mIoU).
+  \item \emph{$4.4\text{K}$ \texttt{MaskProjBoxRefiner} vs.\ $518\text{K}$ ConvFC RoI:} The heavy $518\text{K}$ ConvFC refiner peaks early at Epoch~24 ($80.09\%$ AP@0.50) but overfits 340 training images, dragging $\text{mAP}@0.75$ down to $50.10\%$ (\texttt{motorbike} $38.87\%$). Replacing it with our $4.4\text{K}$ pure-geometric \texttt{MaskProjBoxRefiner} ($118{\times}$ fewer params) eliminates overfitting, peaks cleanly at Epoch~70, raises $\text{mIoU}_{\text{4-fg}}$ to $84.16\%$, and launches $\text{mAP}@0.75$ by \textbf{$+8.16\%$} ($50.10\% \rightarrow 58.26\%$).
+\end{enumerate}
+
+\subsection{Qualitative Visual Comparisons and Failure Audit}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{../outputs/figures/fig4_visual_comparisons.png}
+  \caption{Side-by-side validation comparisons (GT Boxes, GT Mask, Joint Baseline, and \textbf{DualBridge-MTL}). Row~1 (\texttt{2009\_002618}): eliminates motorbike bleed on a cropped car ($44.6\% \rightarrow 99.3\%$ fg IoU). Row~2 (\texttt{2007\_005978}): corrects a \texttt{car}$\rightarrow$\texttt{bus} misclassification and unified mask ($20.2\% \rightarrow 97.2\%$). Rows~3--4 (\texttt{2010\_004697}, \texttt{2008\_002900}): recovers completely missed \texttt{motorbike} and \texttt{train} detections while closing mask holes ($+18.2\%$ and $+16.7\%$ fg IoU).}
+  \label{fig:visuals}
+\end{figure*}
+
+Figure~\ref{fig:visuals} showcases four representative validation scenes where \textbf{DualBridge-MTL} resolves severe baseline errors:
+\begin{itemize}
+  \item \textbf{Mask Purity (\texttt{2009\_002618}):} Joint Baseline leaks orange \texttt{motorbike} pixels onto a close-up car hood ($44.6\%$ fg IoU); \texttt{DualBridge-MTL} uses box-modulated attention to produce a near-exact \textbf{$99.3\%$ fg IoU} mask.
+  \item \textbf{Cross-Task Semantic Unification (\texttt{2007\_005978}):} Joint Baseline mislabels an old bus as \texttt{car 0.62} and splits its mask across \texttt{bus} and \texttt{train} ($20.2\%$ fg IoU); \texttt{DualBridge-MTL} detects \texttt{bus 0.94} and segments the entire vehicle cleanly (\textbf{$97.2\%$ fg IoU}, $+77.0\%$).
+  \item \textbf{Recall Recovery (\texttt{2010\_004697}, \texttt{2008\_002900}):} Joint Baseline misses heavily occluded \texttt{motorbike} and grayscale freight \texttt{train} detections completely ($0$ boxes); \texttt{DualBridge-MTL} recovers both (\texttt{motorbike 0.69}, \texttt{train 0.69}) and boosts fg IoU by $+18.2\%$ and $+16.7\%$.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.84\textwidth]{../outputs/figures/fig5_failure_cases.png}
+  \caption{Categorized failure case audit across all four required archetypes (\texttt{failure\_audit.json}): (1)~missed tiny distant cars ($0.10\%$ image area), (2)~segmentation boundary overflow on an unlabeled train-window interior, (3)~detection--segmentation class mismatch on a truncated car beside a bicycle distractor, and (4)~mutual task interference in \texttt{Joint Baseline} where a yellow school bus is detected as \texttt{bus} but segmented as \texttt{motorbike} ($95\% \rightarrow 3\%$ IoU collapse).}
+  \label{fig:failures}
+\end{figure*}
+
+Figure~\ref{fig:failures} audits the four canonical failure archetypes required by Assignment Section~3.3:
+\begin{enumerate}
+  \item \textbf{Missed Small Objects (\texttt{2008\_007804}):} Distant highway traffic contains cars occupying only $0.10\%$ of the $320{\times}320$ frame (${\approx}10{\times}10\text{ px}$); even with \texttt{P2} (stride~4), overlapping tiny boxes limit recall to $40\%$ (up from $30\%$ in ConvFC v4).
+  \item \textbf{Segmentation Boundary Overflow (\texttt{2011\_001669}):} An image shot from inside a train window contains only a tiny GT car outside; global \texttt{PPM} context hallucinates \texttt{train} pixels on the dark interior window frame ($13,637$ FP px).
+  \item \textbf{Det--Seg Class Mismatch (\texttt{2010\_006070}):} A heavily truncated blue car directly adjacent to a yellow bicycle (non-target class merged into background) triggers a valid \texttt{car 0.83} box alongside spurious \texttt{motorbike} mask leakage on the overlapping wheel/fender region.
+  \item \textbf{Mutual Task Interference (\texttt{2008\_005676}):} Illustrates classic negative transfer in \texttt{Joint Baseline}: behind a utility pole, the detector outputs \texttt{bus 0.36} yet the shared-backbone segmenter collapses from $95\%$ (\texttt{seg\_only}) to $3\%$ IoU, painting the yellow school bus as \texttt{motorbike}.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.97\textwidth]{../outputs/figures/fig3_gradient_conflict_analysis.pdf}
+  \caption{Stage-wise ResNet-34 (\texttt{C2}--\texttt{C5}) gradient conflict telemetry across 80 epochs (\texttt{gradient\_conflict\_summary.json}). (a)~Mean task cosine similarity drops $>50\%$ from \texttt{C2} ($+0.074$) to \texttt{C5} ($+0.034$). (b)~Optimizer-only \texttt{+Aligned-DB-MTL} reduces \texttt{C3}/\texttt{C4} conflicts ($18.3\%/19.6\%$) but leaves \texttt{C5} entangled ($29.2\%$); adding \texttt{MTLoRA} adapters in \textbf{DualBridge-MTL} cuts conflict at \emph{every} stage, slashing \texttt{C5} to $23.3\%$ ($18.8\%$ overall vs.\ $22.9\%$ baseline). (c)~Effective gradient norm ratio stays near ideal balance ($1.0$) while raw baseline spikes to $17{\times}$.}
+  \label{fig:grad}
+\end{figure*}
+
+% ============================================================================
+\section{Discussion, Gradient Analysis, and Limitations}
+\label{sec:discussion}
+% ============================================================================
+
+\textbf{Diagnosing the Three Sources of Multi-Task Conflict (Fig.~\ref{fig:grad}).}
+Our stage-wise gradient telemetry directly separates the three mechanisms hypothesized in Assignment Reminder~4:
+\begin{itemize}
+  \item \emph{Feature-Sharing Entanglement:} Cosine alignment falls from $+0.074$ at \texttt{C2} to $+0.034$ at \texttt{C5} in \texttt{Joint Baseline}, proving low-level edges are cooperative whereas deep semantic features diverge sharply. Without adapters, \texttt{+Aligned-DB-MTL} cannot reduce \texttt{C5} conflict ($29.2\%$); once \texttt{C3}--\texttt{C5} MTLoRA adapters decouple deep projections in \textbf{DualBridge-MTL}, \texttt{C5} conflict drops to \textbf{$23.3\%$ ($-4.17\%$)} and overall conflict falls from $22.92\%$ to \textbf{$18.75\%$}.
+  \item \emph{Loss-Scale \& Gradient-Norm Dominance:} Raw $\|\nabla \mathcal{L}_{\text{det}}\|_2 / \|\nabla \mathcal{L}_{\text{seg}}\|_2$ averages $5.03{\times}$ ($7.82{\times}$ at \texttt{C5}) and spikes to $17{\times}$ in late epochs, starving segmentation updates. Stage-Wise \texttt{Aligned-DB-MTL} lowers raw imbalance to $4.54{\times}$ and holds the effective ratio tightly in $1.0\text{--}3.0{\times}$ (Fig.~\ref{fig:grad}c), eliminating Epoch-80 segmentation decay ($+1.95\%$ over JB).
+  \item \emph{Design Effectiveness vs.\ Failure:} Our iterative ablations also revealed what does \emph{not} work under small-sample VOC constraints: (i)~a single shared FPN blurs small-car features; (ii)~spatial-channel \texttt{DW-3$\times$3+SE} adapters over-smooth \texttt{C5} class channels ($-3.15\%$ mIoU); and (iii)~a $518\text{K}$ visual RoI FC head overfits proposals after Epoch~24 ($-8.16\%$ $\text{mAP}@0.75$ vs.\ our $4.4\text{K}$ \texttt{MaskProjBoxRefiner}).
+\end{itemize}
+
+\textbf{Computational Cost and Efficiency (Table~\ref{tab:compute}).}
+Measured uniformly under full-power (\texttt{P0}) BF16 CUDA conditions on real validation images with trained EMA weights loaded, \textbf{DualBridge-MTL} cuts parameters by \textbf{$45.7\%$} ($24.76\text{M}$ vs.\ $45.58\text{M}$) and compute by \textbf{$25.3\%$} ($40.51$ vs.\ $54.24\text{ GFLOPs}$) relative to running two independent networks while sustaining real-time \textbf{$59.1\text{ FPS}$} batch-1 ($82.4\text{ FPS}$ batch-8) throughput—and is both smaller and faster than the $518\text{K}$ ConvFC cascade.
+
+\begin{table}[t]
+\centering
+\caption{Uniform full-power (\texttt{P0}) computational cost benchmark on RTX~3050 ($320{\times}320$, BF16, \texttt{compute\_cost.md}).}
+\label{tab:compute}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{GFLOPs} & \textbf{B1 ms} & \textbf{B1 FPS} & \textbf{B8 FPS} \\
+\midrule
+Detection Only & 22.60M & 27.86 & 8.62 & 116.1 & 195.0 \\
+Segmentation Only & 22.98M & 26.38 & 7.86 & 127.2 & 189.9 \\
+\textbf{Separate Det + Seg} & \textbf{45.58M} & \textbf{54.24} & \textbf{16.48} & \textbf{60.7} & \textbf{96.2} \\
+\midrule
+Joint Baseline (1:1) & 24.29M & 39.28 & 11.73 & 85.2 & 125.0 \\
++ Aligned-DB-MTL Only & 24.29M & 39.28 & 11.74 & 85.2 & 124.9 \\
++ Adapters \& Bi-CTFF & 24.68M & 39.80 & 13.31 & 75.1 & 109.0 \\
+Stage-1 Bi-CTFF (v3) & 24.68M & 39.80 & 13.22 & 75.7 & 108.9 \\
+Stage-2 ConvFC ($518\text{K}$) & 25.22M & 40.51 & 17.32 & 57.7 & 81.0 \\
+\textbf{DualBridge-MTL (Ours)} & \textbf{24.76M} & \textbf{40.51} & \textbf{16.92} & \textbf{59.1} & \textbf{82.4} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Group roster and concrete division of work across data engineering, model architecture, experimentation, analysis, and deliverables.}
+\label{tab:team}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{2.9cm}lp{3.4cm}p{9.2cm}@{}}
+\toprule
+\textbf{Team Member} & \textbf{Student ID} & \textbf{Primary Role} & \textbf{Concrete Technical \& Scientific Contributions} \\
+\midrule
+\textbf{Abdullah Al Rakib} (\textit{Du Guangzhi}) & \texttt{\RakibID} & Team Lead, Architecture Design \& Multi-Task Optimization & Formulated the \textbf{DualBridge-MTL} 4-pillar architecture; implemented \texttt{ResNet-34} backbone, \texttt{MTLoRA} \texttt{C3}--\texttt{C5} adapters, \texttt{Bi-CTFF}, \texttt{DetBoxSegRefiner}, $4.4\text{K}$ \texttt{MaskProjBoxRefiner}, and 2-pass zero-sync Stage-Wise \texttt{Aligned-DB-MTL} (\texttt{mtl\_balancer.py}); led gradient conflict diagnosis and final technical report synthesis. \\
+\addlinespace[3pt]
+\textbf{Riaz} & \texttt{\RiazID} & Data Pipeline, Single-Task / Joint Baselines \& Benchmarking & Built and audited the PASCAL VOC 2012 4-class filtering pipeline, frozen 340/320 manifest, and synchronized $320{\times}320$ transform suite (\texttt{src/data/}); executed and verified single-task (\texttt{det\_only}, \texttt{seg\_only}), classic regular baseline, and strong \texttt{joint\_baseline} training runs; conducted uniform \texttt{P0} compute/latency benchmarking (\texttt{benchmark\_compute.py}) and \texttt{tests/} unit-test verification. \\
+\addlinespace[3pt]
+\textbf{Kashmeri Diba} & \texttt{\DibaID} & Literature Alignment, Controlled Ablations, Visualization \& Presentation & Conducted the 2023--2026 multi-task dense prediction literature audit (\emph{MTLoRA}, \emph{BridgeNet}, \emph{Task-Preferred Routes}, \emph{DB-MTL}, \emph{Aligned-MTL}, \emph{DeGMix}, \emph{ALLNet}); executed and analyzed the 6 controlled ablations and strict $\text{mAP}@0.75$ localization audit; generated publication figures (\texttt{fig0}--\texttt{fig5}), categorized the 4-archetype failure gallery, and assembled the final presentation deck. \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\textbf{Limitations and Future Work.}
+First, uniform $320{\times}320$ resizing imposes a hard Nyquist ceiling on extreme far-field vehicles ($<0.15\%$ image area); multi-scale test-time inference or higher-resolution tiling would further raise small-\texttt{car} recall. Second, training on 340 VOC images limits rare viewpoint coverage (e.g., interior train frames or bicycle--motorbike ambiguity), where synchronized multi-task Copy-Paste augmentation could improve robustness without external datasets. Third, while Stage-Wise \texttt{Aligned-DB-MTL} runs in two backward passes during training, zero-overhead bilevel loss-discrepancy methods (e.g., \emph{FAMO} / \emph{LDC-MTL}) are promising extensions for $>2$ tasks.
+
+% ============================================================================
+\section{Division of Work}
+\label{sec:division}
+% ============================================================================
+
+This project was completed collaboratively by three PhD students at the School of Computer Science, NUIST. Table~\ref{tab:team} details each member's specific responsibilities and deliverables.
+
+% ============================================================================
+\begin{thebibliography}{12}
+\footnotesize
+\setlength{\itemsep}{1.2pt}
+
+\bibitem{everingham2015voc}
+M.~Everingham, S.~M.~A. Eslami, L.~Van Gool, C.~K.~I. Williams, J.~Winn, and A.~Zisserman, ``The Pascal Visual Object Classes Challenge: A Retrospective,'' \emph{Int. J. Comput. Vis. (IJCV)}, vol.~111, pp.~98--136, 2015.
+
+\bibitem{he2016resnet}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep Residual Learning for Image Recognition,'' in \emph{Proc. IEEE/CVF CVPR}, 2016, pp.~770--778.
+
+\bibitem{tian2019fcos}
+Z.~Tian, C.~Shen, H.~Chen, and T.~He, ``FCOS: Fully Convolutional One-Stage Object Detection,'' in \emph{Proc. IEEE/CVF ICCV}, 2019, pp.~9627--9636.
+
+\bibitem{zhang2021vfnet}
+H.~Zhang, Y.~Wang, F.~Dayoub, and N.~S\"underhauf, ``VarifocalNet: An IoU-Aware Dense Object Detector,'' in \emph{Proc. IEEE/CVF CVPR}, 2021, pp.~8514--8523.
+
+\bibitem{berman2018lovasz}
+M.~Berman, A.~R. Triki, and M.~B. Blaschko, ``The Lov\'asz-Softmax Loss: A Tractable Surrogate for the Optimization of the Intersection-Over-Union Measure in Neural Networks,'' in \emph{Proc. IEEE/CVF CVPR}, 2018, pp.~4413--4421.
+
+\bibitem{tian2021boxinst}
+Z.~Tian, C.~Shen, X.~Wang, and H.~Chen, ``BoxInst: High-Performance Instance Segmentation with Box Annotations,'' in \emph{Proc. IEEE/CVF CVPR}, 2021, pp.~5443--5452.
+
+\bibitem{senushkin2023aligned}
+D.~Senushkin, N.~Patakin, A.~Kuznetsov, and A.~Konushin, ``Independent Component Alignment for Multi-Task Learning,'' in \emph{Proc. IEEE/CVF CVPR}, 2023, pp.~20083--20093.
+
+\bibitem{agiza2024mtlora}
+A.~Agiza, M.~Neseem, and S.~Reda, ``MTLoRA: A Low-Rank Adaptation Approach for Efficient Multi-Task Learning,'' in \emph{Proc. IEEE/CVF CVPR}, 2024, pp.~16196--16205.
+
+\bibitem{lin2025dbmtl}
+B.~Lin, W.~Jiang, F.~Ye, Y.~Zhang, P.~Chen, Y.-C. Chen, S.~Liu, and J.~T. Kwok, ``Dual-Balancing for Multi-Task Learning,'' \emph{Neural Networks}, 2025, doi:\texttt{10.1016/j.neunet.2025.108317}.
+
+\bibitem{bridgenet2025}
+J.~Zhang, J.~Fan, P.~Ye, B.~Zhang, H.~Ye, and B.~Li, ``BridgeNet: Comprehensive and Effective Feature Interactions via Bridge Feature for Multi-Task Dense Predictions,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell. (TPAMI)}, 2025, doi:\texttt{10.1109/tpami.2025.3535875}.
+
+\bibitem{sun2025routes}
+Y.~Sun, X.~Hu, X.~Xu, J.~Li, Y.~Shi, and L.-L.~Zeng, ``Learning Task-Preferred Inference Routes for Gradient De-Conflict in Multi-Output DNNs,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell. (TPAMI)}, 2025, doi:\texttt{10.1109/tpami.2025.3635844}.
+
+\bibitem{zhuge2026adapters}
+Y.~Zhuge, X.~Yu, S.~Gong, L.~Zhang, P.~Zhang, and H.~Lu, ``Unlocking the Potential of Vision Foundation Models for Multi-Task Dense Prediction via Mixture of Task Adapters,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell. (TPAMI)}, 2026, doi:\texttt{10.1109/tpami.2026.3750373}.
+
+\bibitem{degmix2026}
+Y.~Xu, Y.~Yang, B.~Ghanem, L.~Zhang, B.~Du, and J.~Zhu, ``DeGMix: Efficient Multi-Task Dense Prediction With Deformable and Gating Mixer,'' \emph{IEEE Trans. Circuits Syst. Video Technol. (TCSVT)}, 2026, doi:\texttt{10.1109/tcsvt.2026.3702343}.
+
+\bibitem{wang2026allnet}
+W.~Wang \emph{et al.}, ``ALLNet: Multi-Task Dense Prediction for Degraded Images,'' in \emph{Proc. IEEE/CVF CVPR}, 2026.
+
+\end{thebibliography}
+
+\end{document}

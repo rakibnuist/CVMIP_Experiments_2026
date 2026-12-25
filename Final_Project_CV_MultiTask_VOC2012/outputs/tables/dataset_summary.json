@@ -1,0 +1,129 @@
+{
+  "train": {
+    "split": "train",
+    "source_split_file": "ImageSets/Segmentation/train.txt",
+    "total_voc_seg_images": 1464,
+    "filtered_images": 340,
+    "images_per_class": {
+      "car": 128,
+      "bus": 78,
+      "motorbike": 81,
+      "train": 83
+    },
+    "total_boxes_per_class": {
+      "car": 209,
+      "bus": 121,
+      "motorbike": 101,
+      "train": 96
+    },
+    "non_difficult_boxes_per_class": {
+      "car": 169,
+      "bus": 114,
+      "motorbike": 100,
+      "train": 94
+    },
+    "pixel_counts": {
+      "background": 43402546,
+      "car": 3494749,
+      "bus": 4375622,
+      "motorbike": 2888641,
+      "train": 3984238,
+      "void": 2601142
+    },
+    "pixel_ratios": {
+      "background": 0.714481,
+      "car": 0.05753,
+      "bus": 0.07203,
+      "motorbike": 0.047552,
+      "train": 0.065587,
+      "void": 0.042819
+    },
+    "edge_cases": {
+      "xml_only_no_mask_fg": {
+        "count": 0,
+        "ids": []
+      },
+      "mask_only_no_xml_box": {
+        "count": 0,
+        "ids": []
+      },
+      "only_difficult_boxes": {
+        "count": 3,
+        "ids": [
+          "2008_001358",
+          "2010_000043",
+          "2011_000278"
+        ]
+      },
+      "missing_files": {
+        "count": 0,
+        "ids": []
+      }
+    }
+  },
+  "val": {
+    "split": "val",
+    "source_split_file": "ImageSets/Segmentation/val.txt",
+    "total_voc_seg_images": 1449,
+    "filtered_images": 320,
+    "images_per_class": {
+      "car": 127,
+      "bus": 74,
+      "motorbike": 76,
+      "train": 84
+    },
+    "total_boxes_per_class": {
+      "car": 249,
+      "bus": 116,
+      "motorbike": 103,
+      "train": 93
+    },
+    "non_difficult_boxes_per_class": {
+      "car": 198,
+      "bus": 106,
+      "motorbike": 101,
+      "train": 89
+    },
+    "pixel_counts": {
+      "background": 39437130,
+      "car": 3593454,
+      "bus": 4320752,
+      "motorbike": 2587440,
+      "train": 3919005,
+      "void": 2556900
+    },
+    "pixel_ratios": {
+      "background": 0.699058,
+      "car": 0.063697,
+      "bus": 0.076589,
+      "motorbike": 0.045865,
+      "train": 0.069468,
+      "void": 0.045323
+    },
+    "edge_cases": {
+      "xml_only_no_mask_fg": {
+        "count": 0,
+        "ids": []
+      },
+      "mask_only_no_xml_box": {
+        "count": 0,
+        "ids": []
+      },
+      "only_difficult_boxes": {
+        "count": 6,
+        "ids": [
+          "2007_000529",
+          "2007_005509",
+          "2010_002200",
+          "2010_004472",
+          "2010_004951",
+          "2011_001988"
+        ]
+      },
+      "missing_files": {
+        "count": 0,
+        "ids": []
+      }
+    }
+  }
+}

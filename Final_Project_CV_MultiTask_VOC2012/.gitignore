@@ -1,0 +1,37 @@
+# Datasets & Raw Archives
+data/
+VOCdevkit/
+*.tar
+*.tar.gz
+*.zip
+
+# Model Checkpoints & Archived Runs
+outputs/checkpoints/
+outputs_v2_archive/
+CV/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Python & Testing
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+
+# OS
+.DS_Store
+Thumbs.db

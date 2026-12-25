@@ -1,13 +1,13 @@
-# Computer Vision and Media Information Processing (CVMIP) — Lab Experiments 2026
+# Computer Vision and Media Information Processing (CVMIP) — Lab Experiments & Course Project 2026
 
 ![Institution](https://img.shields.io/badge/NUIST-PhD%20Coursework%202026-1B365D)
 ![Course](https://img.shields.io/badge/Course-CVMIP%20(2026--2027)-0A66C2)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.14.1%2Bcu130-EE4C2C?logo=pytorch&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x%20CUDA-EE4C2C?logo=pytorch&logoColor=white)
 ![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLO%20v5%2Fv8-111F68)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML%20Baselines-F7931E?logo=scikitlearn&logoColor=white)
-![Experiments](https://img.shields.io/badge/Completed-5%20%2F%205%20Experiments-2EA44F)
+![Completed](https://img.shields.io/badge/Completed-5%20Labs%20%2B%20Course%20Project-2EA44F)
 
-Official coursework repository for **Computer Vision and Media Information Processing (CVMIP)** at **Nanjing University of Information Science & Technology (NUIST)**, covering classical unsupervised clustering, linear & nearest-neighbor classification, deep CNN transfer learning, pixel-level semantic segmentation, and real-time single-stage vs. two-stage object detection.
+Official coursework repository for **Computer Vision and Media Information Processing (CVMIP)** at **Nanjing University of Information Science & Technology (NUIST)**, encompassing five progressive laboratory experiments (clustering, linear & KNN classification, CNN transfer learning, semantic segmentation, and real-time object detection) plus the capstone **Course Design Project (`DualBridge-MTL`)** on joint multi-task object detection and semantic segmentation.
 
 ---
 
@@ -24,15 +24,16 @@ Official coursework repository for **Computer Vision and Media Information Proce
 
 ---
 
-## Experiments Index
+## Coursework Index (Experiments 1–5 & Course Design Project)
 
-| # | Experiment | Core Methods & Architectures | Dataset(s) | Key Benchmark Result | Artifacts |
+| # | Module | Core Methods & Architectures | Dataset(s) | Key Benchmark Result | Artifacts |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| **1** | [**k-means Clustering**](Experiment_1_KMeans_Clustering/) | From-scratch k-means ($K=3$), exhaustive $K!=6$ label-permutation accuracy | Iris (150 samples, 4 features) | **~89.33%** clustering accuracy (100% purity on *Iris setosa*) | [Notebook](Experiment_1_KMeans_Clustering/Experiment_1_k_means_Clustering.ipynb) · [PDF](Experiment_1_KMeans_Clustering/Experiment-1_k-means.pdf) |
-| **2** | [**Image Classification with Linear Classifiers**](Experiment_2_Linear_Classifiers/) | Nearest Neighbor (1-NN), KNN, Softmax Linear Classifier, Cross-Validation | MNIST (70k), Iris (150) | Hyperparameter-tuned KNN & Softmax classifiers + confusion analysis | [Notebook](Experiment_2_Linear_Classifiers/Experiment_2_Image_Classification.ipynb) · [PDF](Experiment_2_Linear_Classifiers/Experiment-2%20Image%20Classification%20with%20Linear%20Classifiers.pdf) |
-| **3** | [**Image Classification with Deep CNNs**](Experiment_3_CNN_Transfer_Learning/) | VGG-16 & ResNet-50 Transfer Learning (Feature Extraction vs. Full Fine-Tuning) | CIFAR-10 (45k / 5k / 10k) | **95.51%** Test Top-1 Accuracy (ResNet-50 Full Fine-Tuning) | [Notebook](Experiment_3_CNN_Transfer_Learning/Experiment_3_Image_Classification_CNN.2.ipynb) · [PDF](Experiment_3_CNN_Transfer_Learning/Experiment-3%20Image%20Classification%20with%20CNN.pdf) |
-| **4** | [**Semantic Segmentation with Deep Learning**](Experiment_4_Semantic_Segmentation/) | DeepLabV3-ResNet50 & UNet-ResNet34, CE + Dice Loss, Progressive Unfreezing, Grad-CAM | PASCAL VOC 2012 (21 classes) | **0.7104 mIoU** · **0.8183 Dice** · **93.17% Pixel Acc** (DeepLabV3 Progressive) | [README](Experiment_4_Semantic_Segmentation/README.md) · [Notebook](Experiment_4_Semantic_Segmentation/notebooks/Experiment_4_Semantic_Segmentation_2.ipynb) · [PDF](Experiment_4_Semantic_Segmentation/reports/Experiment_4_Semantic_Segmentation_Report.pdf) |
-| **5** | [**Real-Time Object Detection with YOLO & Faster R-CNN**](Experiment_5_Object_Detection/) | YOLOv5s, YOLOv8n, YOLOv8s vs. Two-Stage Faster R-CNN (ResNet50-FPN) | PASCAL VOC 2012 (11,540 images, 27,450 objects) | **0.7811 mAP@0.5** · **0.5966 mAP@0.5:0.95** @ **81.9 FPS** (YOLOv8s); **117.0 FPS** (YOLOv5s) | [README](Experiment_5_Object_Detection/README.md) · [Notebook](Experiment_5_Object_Detection/notebooks/Experiment_5_Object_Detection_YOLO.ipynb) · [PDF](Experiment_5_Object_Detection/reports/Experiment_5_Report_%28202651200012%29.pdf) |
+| **1** | [**Experiment 1: k-means Clustering**](Experiment_1_KMeans_Clustering/) | From-scratch k-means ($K=3$), exhaustive $K!=6$ label-permutation accuracy | Iris (150 samples, 4 features) | **~89.33%** clustering accuracy (100% purity on *Iris setosa*) | [Notebook](Experiment_1_KMeans_Clustering/Experiment_1_k_means_Clustering.ipynb) · [PDF](Experiment_1_KMeans_Clustering/Experiment-1_k-means.pdf) |
+| **2** | [**Experiment 2: Image Classification with Linear Classifiers**](Experiment_2_Linear_Classifiers/) | Nearest Neighbor (1-NN), KNN, Softmax Linear Classifier, Cross-Validation | MNIST (70k), Iris (150) | Hyperparameter-tuned KNN & Softmax classifiers + confusion analysis | [Notebook](Experiment_2_Linear_Classifiers/Experiment_2_Image_Classification.ipynb) · [PDF](Experiment_2_Linear_Classifiers/Experiment-2%20Image%20Classification%20with%20Linear%20Classifiers.pdf) |
+| **3** | [**Experiment 3: Image Classification with Deep CNNs**](Experiment_3_CNN_Transfer_Learning/) | VGG-16 & ResNet-50 Transfer Learning (Feature Extraction vs. Full Fine-Tuning) | CIFAR-10 (45k / 5k / 10k) | **95.51%** Test Top-1 Accuracy (ResNet-50 Full Fine-Tuning) | [Notebook](Experiment_3_CNN_Transfer_Learning/Experiment_3_Image_Classification_CNN.2.ipynb) · [PDF](Experiment_3_CNN_Transfer_Learning/Experiment-3%20Image%20Classification%20with%20CNN.pdf) |
+| **4** | [**Experiment 4: Semantic Segmentation with Deep Learning**](Experiment_4_Semantic_Segmentation/) | DeepLabV3-ResNet50 & UNet-ResNet34, CE + Dice Loss, Progressive Unfreezing, Grad-CAM | PASCAL VOC 2012 (21 classes) | **0.7104 mIoU** · **0.8183 Dice** · **93.17% Pixel Acc** (DeepLabV3 Progressive) | [README](Experiment_4_Semantic_Segmentation/README.md) · [Notebook](Experiment_4_Semantic_Segmentation/notebooks/Experiment_4_Semantic_Segmentation_2.ipynb) · [PDF](Experiment_4_Semantic_Segmentation/reports/Experiment_4_Semantic_Segmentation_Report.pdf) |
+| **5** | [**Experiment 5: Real-Time Object Detection with YOLO & Faster R-CNN**](Experiment_5_Object_Detection/) | YOLOv5s, YOLOv8n, YOLOv8s vs. Two-Stage Faster R-CNN (ResNet50-FPN) | PASCAL VOC 2012 (11,540 images, 27,450 objects) | **0.7811 mAP@0.5** · **0.5966 mAP@0.5:0.95** @ **81.9 FPS** (YOLOv8s); **117.0 FPS** (YOLOv5s) | [README](Experiment_5_Object_Detection/README.md) · [Notebook](Experiment_5_Object_Detection/notebooks/Experiment_5_Object_Detection_YOLO.ipynb) · [PDF](Experiment_5_Object_Detection/reports/Experiment_5_Report_%28202651200012%29.pdf) |
+| **★** | [**Course Design Project: DualBridge-MTL (Joint Detection & Segmentation)**](Final_Project_CV_MultiTask_VOC2012/) | Shared ResNet-34 + MTLoRA Adapters + Prob-Bi-CTFF + Dual `DetBox↔SegMask` Refiners + Stage-Wise `Aligned-DB-MTL` | PASCAL VOC 2012 4-Class Vehicles (`car`, `bus`, `motorbike`, `train`) | **79.38% mAP@0.50** · **58.26% mAP@0.75** (`+7.58%`) · **84.16% mIoU4** · **59.1 FPS** (`24.76M` params) | [README](Final_Project_CV_MultiTask_VOC2012/README.md) · [Report PDF](Final_Project_CV_MultiTask_VOC2012/report/DualBridge_MTL_Course_Design_Report.pdf) · [Slides PPTX](Final_Project_CV_MultiTask_VOC2012/presentation/DualBridge_MTL_Presentation.pptx) |
 
 ---
 
@@ -58,19 +59,45 @@ CVMIP_Experiments_2026/
 │   ├── notebooks/              # Executed Colab notebook (UNet & DeepLabV3)
 │   ├── reports/                # Formatted PDF & editable DOCX lab reports
 │   └── results/                # Structured CSV & JSON benchmark exports
-└── Experiment_5_Object_Detection/
-    ├── README.md
+├── Experiment_5_Object_Detection/
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── .gitignore
+│   ├── assets/                 # Dataset stats, training curves, speed-accuracy trade-off, detection grid
+│   ├── notebooks/              # Executed Colab notebook (YOLOv5s, YOLOv8n/s & Faster R-CNN)
+│   ├── reports/                # Formatted PDF & editable DOCX lab reports
+│   └── results/                # Benchmark table, 20-class AP@0.5 CSV, & full JSON logs
+└── Final_Project_CV_MultiTask_VOC2012/
+    ├── README.md               # Full DualBridge-MTL documentation, ablations & reproduction guide
     ├── requirements.txt
     ├── .gitignore
-    ├── assets/                 # Dataset stats, training curves, speed-accuracy trade-off, detection grid
-    ├── notebooks/              # Executed Colab notebook (YOLOv5s, YOLOv8n/s & Faster R-CNN)
-    ├── reports/                # Formatted PDF & editable DOCX lab reports
-    └── results/                # Benchmark table, 20-class AP@0.5 CSV, & full JSON logs
+    ├── configs/                # 11 YAML configs (4 canonical modes + 6 ablations)
+    ├── manifests/              # Frozen 340 train / 320 val VOC 2012 4-class split manifest
+    ├── src/                    # Modular PyTorch package (data, models, losses, metrics, engine, utils)
+    ├── scripts/                # Download, verify, train, evaluate, benchmark & plotting CLIs
+    ├── tests/                  # 8 unit tests covering data pipeline, models, losses & VOC metrics
+    ├── report/                 # Camera-ready 9-page LaTeX & PDF Course Design Report
+    ├── presentation/           # 12-slide 16:9 widescreen presentation deck (.pptx)
+    └── outputs/                # Publication PNG/PDF figures, epoch JSON logs & quantitative tables
 ```
 
 ---
 
 ## Featured Benchmarks & Visual Highlights
+
+### Course Design Project — DualBridge-MTL (Shared-Backbone Detection + Segmentation)
+
+| Model | Params (M) | GFLOPs (320²) | Batch-1 FPS | mAP@0.50 | **mAP@0.75** | **mIoU 4-fg** | mIoU 5-all | **MTL Avg** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Detection Only (`P2–P5 + QFL`) | 22.60 | 27.86 | 116.1 | 77.52% | 51.54% | — | — | — |
+| Segmentation Only (`PPM-UNet + C1`) | 22.98 | 26.38 | 127.2 | — | — | 83.37% | 85.78% | — |
+| Separate Det + Seg (2 Models) | 45.58 | 54.24 | 60.7 | 77.52% | 51.54% | 83.37% | 85.78% | 80.45% |
+| Joint Baseline (Hard Sharing, Static 1:1) | 24.29 | 39.28 | 85.2 | 77.88% | 50.68% | 83.23% | 85.60% | 80.56% |
+| **DualBridge-MTL (Ours — Canonical)** | **24.76** | **40.51** | **59.1** | **79.38%** (`+1.50%`) | **58.26%** (`+7.58%`) | **84.16%** (`+0.93%`) | **86.40%** | **81.77%** |
+
+> See full 10-model ablation study, gradient conflict analysis, LaTeX/PDF report, and reproduction scripts in [`Final_Project_CV_MultiTask_VOC2012/README.md`](Final_Project_CV_MultiTask_VOC2012/README.md).
+
+![DualBridge-MTL Architecture](Final_Project_CV_MultiTask_VOC2012/outputs/figures/fig0_architecture_diagram.png)
 
 ### Experiment 5 — Real-Time Object Detection (PASCAL VOC 2012)
 
@@ -106,20 +133,24 @@ CVMIP_Experiments_2026/
    cd CVMIP_Experiments_2026
    ```
 
-2. **Install dependencies for deep learning experiments (Experiments 4 & 5):**
+2. **Install dependencies for the target module:**
    ```bash
-   # Example: Experiment 5 (Object Detection)
-   cd Experiment_5_Object_Detection
+   # Course Design Project (DualBridge-MTL)
+   cd Final_Project_CV_MultiTask_VOC2012
+   pip install -r requirements.txt
+   python -m unittest discover -s tests -v
+
+   # Or Experiment 5 (YOLO & Faster R-CNN)
+   cd ../Experiment_5_Object_Detection
    pip install -r requirements.txt
    ```
 
-3. **Run in Google Colab (Recommended):**
-   - Upload or open the target `.ipynb` notebook directly in **Google Colab**.
-   - Select **Runtime → Change runtime type → NVIDIA T4 GPU**.
-   - All deep learning notebooks enforce deterministic seeding (`SEED = 42`) and save full outputs, figures, and CSV/JSON logs.
+3. **Run Notebooks in Google Colab (Experiments 1–5):**
+   - Open any `.ipynb` notebook in **Google Colab** (`Runtime → Change runtime type → NVIDIA T4 GPU` for Experiments 3–5).
+   - All deep learning modules enforce deterministic seeding (`SEED = 42`) and export structured metrics, plots, and logs.
 
 ---
 
 ## Notes on Large Assets
 
-Raw datasets (PASCAL VOC 2012, CIFAR-10, MNIST) and trained model checkpoints (`*.pt`, `*.pth`, `*.onnx`) are excluded via `.gitignore` and downloaded automatically by the notebooks upon execution. All executed notebook outputs, quantitative tables, publication-ready plots, and formal lab reports are preserved directly in this repository.
+Raw datasets (PASCAL VOC 2012, CIFAR-10, MNIST) and trained model checkpoints (`*.pt`, `*.pth`, `*.onnx`) are excluded via `.gitignore` and downloaded/reproduced automatically by the provided scripts and notebooks. All executed notebook outputs, modular source code, unit tests, quantitative tables, publication-ready plots, presentation slides, and formal PDF/LaTeX reports are preserved directly in this repository.

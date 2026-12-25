@@ -1,0 +1,1503 @@
+{
+  "experiment_name": "det_only",
+  "task_mode": "det_only",
+  "seed": 42,
+  "best_epoch": 62,
+  "best_selection_score": 0.77522,
+  "total_train_sec": 3054.68,
+  "param_counts": {
+    "total": 22600141,
+    "encoder": 21284672,
+    "shared_fpn": 0,
+    "task_adapters": 0,
+    "det_branch": 1315469,
+    "seg_branch": 0,
+    "bi_ctff_bridges": 0
+  },
+  "config": {
+    "seed": 42,
+    "deterministic": true,
+    "data": {
+      "voc_root": "data/VOCdevkit/VOC2012",
+      "manifest_path": "manifests/voc2012_4class_splits.json",
+      "img_size": 320,
+      "batch_size": 8,
+      "val_batch_size": 16,
+      "num_workers": 4,
+      "exclude_difficult_train": false,
+      "hflip_prob": 0.5,
+      "scale_jitter_prob": 0.7,
+      "scale_range": [
+        0.75,
+        1.25
+      ],
+      "color_jitter_prob": 0.8
+    },
+    "model": {
+      "backbone": "resnet34",
+      "pretrained": true,
+      "fpn_channels": 128,
+      "bridge_channels": 32,
+      "num_det_classes": 4,
+      "num_seg_classes": 5,
+      "det_num_convs": 2,
+      "seg_dropout": 0.1,
+      "use_shared_fpn": false,
+      "use_task_adapters": false,
+      "use_cross_task_fusion": false,
+      "use_ppm": true,
+      "use_c1_skip": true,
+      "use_qfl": true,
+      "det_strides": [
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    "train": {
+      "epochs": 80,
+      "optimizer": "adamw",
+      "lr": 0.00025,
+      "backbone_lr_mult": 0.2,
+      "weight_decay": 0.0001,
+      "warmup_epochs": 4,
+      "scheduler": "cosine",
+      "ema_decay": 0.99,
+      "amp": true,
+      "grad_clip_norm": 5.0,
+      "eval_interval": 2,
+      "log_grad_conflict": false,
+      "grad_log_every_n_steps": 14
+    },
+    "loss": {
+      "det_weight": 1.0,
+      "seg_weight": 0.0,
+      "det_cls_weight": 1.0,
+      "det_reg_weight": 1.5,
+      "det_ctr_weight": 0.5,
+      "seg_ce_weight": 1.0,
+      "seg_dice_weight": 1.0,
+      "seg_aux_weight": 0.25,
+      "use_box_aware_seg": false,
+      "box_seg_beta": 0.5,
+      "use_db_mtl": false,
+      "db_mtl_beta": 0.9,
+      "use_pcgrad": false
+    },
+    "eval": {
+      "score_thresh": 0.05,
+      "nms_iou_thresh": 0.5,
+      "max_dets_per_img": 100,
+      "map_iou_thresh": 0.5,
+      "seg_verify_alpha": 0.0
+    },
+    "experiment_name": "det_only",
+    "task_mode": "det_only"
+  },
+  "best_val_metrics": {
+    "det": {
+      "mAP50": 0.7752163632447601,
+      "per_class_ap50": {
+        "car": 0.6314931207590997,
+        "bus": 0.8192108961835152,
+        "motorbike": 0.7806140436042668,
+        "train": 0.8695473924321586
+      },
+      "per_class_stats": {
+        "car": {
+          "ap50": 0.6314931207590997,
+          "npos": 198.0,
+          "ndets": 3538.0,
+          "max_recall": 0.8080808080808081
+        },
+        "bus": {
+          "ap50": 0.8192108961835152,
+          "npos": 106.0,
+          "ndets": 1555.0,
+          "max_recall": 0.9150943396226415
+        },
+        "motorbike": {
+          "ap50": 0.7806140436042668,
+          "npos": 101.0,
+          "ndets": 1389.0,
+          "max_recall": 0.900990099009901
+        },
+        "train": {
+          "ap50": 0.8695473924321586,
+          "npos": 89.0,
+          "ndets": 944.0,
+          "max_recall": 0.9438202247191011
+        }
+      }
+    },
+    "speed": {
+      "num_images": 320,
+      "total_sec": 8.8498,
+      "fps": 36.16,
+      "ms_per_img": 27.66
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "lr_head": 0.000125,
+      "lr_backbone": 2.5e-05,
+      "epoch_sec": 35.0,
+      "train_losses": {
+        "loss_det": 2.75048,
+        "loss_det_cls": 1.51881,
+        "loss_det_reg": 0.60103,
+        "loss_det_ctr": 0.66027,
+        "num_pos": 120.64286
+      },
+      "val": {
+        "selection_score": 0.08142,
+        "mAP50": 0.08142,
+        "per_class_ap50": {
+          "car": 0.03676,
+          "bus": 0.0875,
+          "motorbike": 0.07705,
+          "train": 0.12436
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "lr_head": 0.0001875,
+      "lr_backbone": 3.75e-05,
+      "epoch_sec": 34.01,
+      "train_losses": {
+        "loss_det": 2.39177,
+        "loss_det_cls": 1.36582,
+        "loss_det_reg": 0.46583,
+        "loss_det_ctr": 0.6544,
+        "num_pos": 122.52381
+      },
+      "val": {
+        "selection_score": 0.3349,
+        "mAP50": 0.3349,
+        "per_class_ap50": {
+          "car": 0.23694,
+          "bus": 0.32128,
+          "motorbike": 0.35995,
+          "train": 0.42144
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "lr_head": 0.00025,
+      "lr_backbone": 5e-05,
+      "epoch_sec": 34.0,
+      "train_losses": {
+        "loss_det": 2.21391,
+        "loss_det_cls": 1.27757,
+        "loss_det_reg": 0.4078,
+        "loss_det_ctr": 0.64926,
+        "num_pos": 117.90476
+      }
+    },
+    {
+      "epoch": 4,
+      "lr_head": 0.00025,
+      "lr_backbone": 5e-05,
+      "epoch_sec": 34.03,
+      "train_losses": {
+        "loss_det": 2.10796,
+        "loss_det_cls": 1.20624,
+        "loss_det_reg": 0.38649,
+        "loss_det_ctr": 0.644,
+        "num_pos": 118.92857
+      },
+      "val": {
+        "selection_score": 0.55634,
+        "mAP50": 0.55634,
+        "per_class_ap50": {
+          "car": 0.39513,
+          "bus": 0.58444,
+          "motorbike": 0.52472,
+          "train": 0.72107
+        }
+      }
+    },
+    {
+      "epoch": 5,
+      "lr_head": 0.0002499,
+      "lr_backbone": 5e-05,
+      "epoch_sec": 34.02,
+      "train_losses": {
+        "loss_det": 1.99933,
+        "loss_det_cls": 1.14777,
+        "loss_det_reg": 0.35436,
+        "loss_det_ctr": 0.64003,
+        "num_pos": 117.21429
+      }
+    },
+    {
+      "epoch": 6,
+      "lr_head": 0.0002496,
+      "lr_backbone": 4.99e-05,
+      "epoch_sec": 34.08,
+      "train_losses": {
+        "loss_det": 1.95349,
+        "loss_det_cls": 1.11742,
+        "loss_det_reg": 0.34517,
+        "loss_det_ctr": 0.63663,
+        "num_pos": 118.54762
+      }
+    },
+    {
+      "epoch": 7,
+      "lr_head": 0.0002491,
+      "lr_backbone": 4.98e-05,
+      "epoch_sec": 34.02,
+      "train_losses": {
+        "loss_det": 1.90749,
+        "loss_det_cls": 1.09555,
+        "loss_det_reg": 0.32995,
+        "loss_det_ctr": 0.63404,
+        "num_pos": 119.45238
+      }
+    },
+    {
+      "epoch": 8,
+      "lr_head": 0.0002483,
+      "lr_backbone": 4.97e-05,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 1.83828,
+        "loss_det_cls": 1.06037,
+        "loss_det_reg": 0.30764,
+        "loss_det_ctr": 0.6329,
+        "num_pos": 117.61905
+      },
+      "val": {
+        "selection_score": 0.67087,
+        "mAP50": 0.67087,
+        "per_class_ap50": {
+          "car": 0.50282,
+          "bus": 0.72384,
+          "motorbike": 0.63415,
+          "train": 0.82269
+        }
+      }
+    },
+    {
+      "epoch": 9,
+      "lr_head": 0.0002474,
+      "lr_backbone": 4.95e-05,
+      "epoch_sec": 34.02,
+      "train_losses": {
+        "loss_det": 1.8158,
+        "loss_det_cls": 1.05834,
+        "loss_det_reg": 0.2945,
+        "loss_det_ctr": 0.63143,
+        "num_pos": 118.30952
+      }
+    },
+    {
+      "epoch": 10,
+      "lr_head": 0.0002463,
+      "lr_backbone": 4.93e-05,
+      "epoch_sec": 34.02,
+      "train_losses": {
+        "loss_det": 1.74914,
+        "loss_det_cls": 1.02032,
+        "loss_det_reg": 0.27691,
+        "loss_det_ctr": 0.62689,
+        "num_pos": 115.83333
+      }
+    },
+    {
+      "epoch": 11,
+      "lr_head": 0.000245,
+      "lr_backbone": 4.9e-05,
+      "epoch_sec": 34.01,
+      "train_losses": {
+        "loss_det": 1.75751,
+        "loss_det_cls": 1.02746,
+        "loss_det_reg": 0.2773,
+        "loss_det_ctr": 0.62819,
+        "num_pos": 118.97619
+      }
+    },
+    {
+      "epoch": 12,
+      "lr_head": 0.0002434,
+      "lr_backbone": 4.87e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.71142,
+        "loss_det_cls": 0.99844,
+        "loss_det_reg": 0.26607,
+        "loss_det_ctr": 0.62775,
+        "num_pos": 116.0
+      },
+      "val": {
+        "selection_score": 0.72574,
+        "mAP50": 0.72574,
+        "per_class_ap50": {
+          "car": 0.5729,
+          "bus": 0.77593,
+          "motorbike": 0.71005,
+          "train": 0.8441
+        }
+      }
+    },
+    {
+      "epoch": 13,
+      "lr_head": 0.0002417,
+      "lr_backbone": 4.83e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.69595,
+        "loss_det_cls": 0.99729,
+        "loss_det_reg": 0.25734,
+        "loss_det_ctr": 0.62529,
+        "num_pos": 118.69048
+      }
+    },
+    {
+      "epoch": 14,
+      "lr_head": 0.0002398,
+      "lr_backbone": 4.8e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.65013,
+        "loss_det_cls": 0.95934,
+        "loss_det_reg": 0.25364,
+        "loss_det_ctr": 0.62069,
+        "num_pos": 118.78571
+      }
+    },
+    {
+      "epoch": 15,
+      "lr_head": 0.0002377,
+      "lr_backbone": 4.75e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.62214,
+        "loss_det_cls": 0.94247,
+        "loss_det_reg": 0.24527,
+        "loss_det_ctr": 0.62354,
+        "num_pos": 119.21429
+      }
+    },
+    {
+      "epoch": 16,
+      "lr_head": 0.0002354,
+      "lr_backbone": 4.71e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.62605,
+        "loss_det_cls": 0.94483,
+        "loss_det_reg": 0.24693,
+        "loss_det_ctr": 0.62167,
+        "num_pos": 119.04762
+      },
+      "val": {
+        "selection_score": 0.7329,
+        "mAP50": 0.7329,
+        "per_class_ap50": {
+          "car": 0.60324,
+          "bus": 0.78528,
+          "motorbike": 0.69343,
+          "train": 0.84967
+        }
+      }
+    },
+    {
+      "epoch": 17,
+      "lr_head": 0.0002329,
+      "lr_backbone": 4.66e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.59989,
+        "loss_det_cls": 0.94283,
+        "loss_det_reg": 0.23119,
+        "loss_det_ctr": 0.62053,
+        "num_pos": 117.52381
+      }
+    },
+    {
+      "epoch": 18,
+      "lr_head": 0.0002303,
+      "lr_backbone": 4.61e-05,
+      "epoch_sec": 34.21,
+      "train_losses": {
+        "loss_det": 1.54722,
+        "loss_det_cls": 0.90766,
+        "loss_det_reg": 0.21996,
+        "loss_det_ctr": 0.61923,
+        "num_pos": 118.16667
+      }
+    },
+    {
+      "epoch": 19,
+      "lr_head": 0.0002274,
+      "lr_backbone": 4.55e-05,
+      "epoch_sec": 34.01,
+      "train_losses": {
+        "loss_det": 1.54669,
+        "loss_det_cls": 0.89758,
+        "loss_det_reg": 0.22655,
+        "loss_det_ctr": 0.61856,
+        "num_pos": 119.04762
+      }
+    },
+    {
+      "epoch": 20,
+      "lr_head": 0.0002244,
+      "lr_backbone": 4.49e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.52024,
+        "loss_det_cls": 0.88912,
+        "loss_det_reg": 0.21442,
+        "loss_det_ctr": 0.61898,
+        "num_pos": 119.35714
+      },
+      "val": {
+        "selection_score": 0.76068,
+        "mAP50": 0.76068,
+        "per_class_ap50": {
+          "car": 0.61974,
+          "bus": 0.80265,
+          "motorbike": 0.75477,
+          "train": 0.86557
+        }
+      }
+    },
+    {
+      "epoch": 21,
+      "lr_head": 0.0002213,
+      "lr_backbone": 4.43e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.49522,
+        "loss_det_cls": 0.8725,
+        "loss_det_reg": 0.20932,
+        "loss_det_ctr": 0.6175,
+        "num_pos": 119.16667
+      }
+    },
+    {
+      "epoch": 22,
+      "lr_head": 0.000218,
+      "lr_backbone": 4.36e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.50657,
+        "loss_det_cls": 0.87533,
+        "loss_det_reg": 0.21534,
+        "loss_det_ctr": 0.61644,
+        "num_pos": 118.38095
+      }
+    },
+    {
+      "epoch": 23,
+      "lr_head": 0.0002145,
+      "lr_backbone": 4.29e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.46637,
+        "loss_det_cls": 0.85675,
+        "loss_det_reg": 0.20107,
+        "loss_det_ctr": 0.61603,
+        "num_pos": 117.90476
+      }
+    },
+    {
+      "epoch": 24,
+      "lr_head": 0.0002109,
+      "lr_backbone": 4.22e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.48207,
+        "loss_det_cls": 0.86687,
+        "loss_det_reg": 0.20443,
+        "loss_det_ctr": 0.61711,
+        "num_pos": 116.83333
+      },
+      "val": {
+        "selection_score": 0.76623,
+        "mAP50": 0.76623,
+        "per_class_ap50": {
+          "car": 0.62661,
+          "bus": 0.83239,
+          "motorbike": 0.7445,
+          "train": 0.86144
+        }
+      }
+    },
+    {
+      "epoch": 25,
+      "lr_head": 0.0002071,
+      "lr_backbone": 4.14e-05,
+      "epoch_sec": 34.02,
+      "train_losses": {
+        "loss_det": 1.4116,
+        "loss_det_cls": 0.80853,
+        "loss_det_reg": 0.19725,
+        "loss_det_ctr": 0.61437,
+        "num_pos": 120.35714
+      }
+    },
+    {
+      "epoch": 26,
+      "lr_head": 0.0002032,
+      "lr_backbone": 4.06e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.39831,
+        "loss_det_cls": 0.80717,
+        "loss_det_reg": 0.18931,
+        "loss_det_ctr": 0.61435,
+        "num_pos": 118.64286
+      }
+    },
+    {
+      "epoch": 27,
+      "lr_head": 0.0001992,
+      "lr_backbone": 3.98e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.41254,
+        "loss_det_cls": 0.81617,
+        "loss_det_reg": 0.19321,
+        "loss_det_ctr": 0.6131,
+        "num_pos": 119.35714
+      }
+    },
+    {
+      "epoch": 28,
+      "lr_head": 0.0001951,
+      "lr_backbone": 3.9e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.37845,
+        "loss_det_cls": 0.79726,
+        "loss_det_reg": 0.18346,
+        "loss_det_ctr": 0.61202,
+        "num_pos": 121.30952
+      },
+      "val": {
+        "selection_score": 0.76494,
+        "mAP50": 0.76494,
+        "per_class_ap50": {
+          "car": 0.62131,
+          "bus": 0.8189,
+          "motorbike": 0.75138,
+          "train": 0.86817
+        }
+      }
+    },
+    {
+      "epoch": 29,
+      "lr_head": 0.0001908,
+      "lr_backbone": 3.82e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.34238,
+        "loss_det_cls": 0.76639,
+        "loss_det_reg": 0.17984,
+        "loss_det_ctr": 0.61248,
+        "num_pos": 118.38095
+      }
+    },
+    {
+      "epoch": 30,
+      "lr_head": 0.0001865,
+      "lr_backbone": 3.73e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.33355,
+        "loss_det_cls": 0.75921,
+        "loss_det_reg": 0.17854,
+        "loss_det_ctr": 0.61306,
+        "num_pos": 120.59524
+      }
+    },
+    {
+      "epoch": 31,
+      "lr_head": 0.000182,
+      "lr_backbone": 3.64e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.36178,
+        "loss_det_cls": 0.78689,
+        "loss_det_reg": 0.17933,
+        "loss_det_ctr": 0.61181,
+        "num_pos": 117.35714
+      }
+    },
+    {
+      "epoch": 32,
+      "lr_head": 0.0001775,
+      "lr_backbone": 3.55e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.31606,
+        "loss_det_cls": 0.75539,
+        "loss_det_reg": 0.17088,
+        "loss_det_ctr": 0.60869,
+        "num_pos": 120.66667
+      },
+      "val": {
+        "selection_score": 0.7627,
+        "mAP50": 0.7627,
+        "per_class_ap50": {
+          "car": 0.6244,
+          "bus": 0.81067,
+          "motorbike": 0.76361,
+          "train": 0.85211
+        }
+      }
+    },
+    {
+      "epoch": 33,
+      "lr_head": 0.0001728,
+      "lr_backbone": 3.46e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.30876,
+        "loss_det_cls": 0.75286,
+        "loss_det_reg": 0.16737,
+        "loss_det_ctr": 0.6097,
+        "num_pos": 119.14286
+      }
+    },
+    {
+      "epoch": 34,
+      "lr_head": 0.0001681,
+      "lr_backbone": 3.36e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.30537,
+        "loss_det_cls": 0.74587,
+        "loss_det_reg": 0.16942,
+        "loss_det_ctr": 0.61074,
+        "num_pos": 119.33333
+      }
+    },
+    {
+      "epoch": 35,
+      "lr_head": 0.0001633,
+      "lr_backbone": 3.27e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.27378,
+        "loss_det_cls": 0.7187,
+        "loss_det_reg": 0.16656,
+        "loss_det_ctr": 0.61047,
+        "num_pos": 118.40476
+      }
+    },
+    {
+      "epoch": 36,
+      "lr_head": 0.0001585,
+      "lr_backbone": 3.17e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.28877,
+        "loss_det_cls": 0.7268,
+        "loss_det_reg": 0.17152,
+        "loss_det_ctr": 0.60938,
+        "num_pos": 119.02381
+      },
+      "val": {
+        "selection_score": 0.76744,
+        "mAP50": 0.76744,
+        "per_class_ap50": {
+          "car": 0.64444,
+          "bus": 0.8221,
+          "motorbike": 0.76162,
+          "train": 0.8416
+        }
+      }
+    },
+    {
+      "epoch": 37,
+      "lr_head": 0.0001536,
+      "lr_backbone": 3.07e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.23199,
+        "loss_det_cls": 0.68948,
+        "loss_det_reg": 0.15878,
+        "loss_det_ctr": 0.60866,
+        "num_pos": 118.54762
+      }
+    },
+    {
+      "epoch": 38,
+      "lr_head": 0.0001487,
+      "lr_backbone": 2.97e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.22573,
+        "loss_det_cls": 0.69237,
+        "loss_det_reg": 0.15294,
+        "loss_det_ctr": 0.60792,
+        "num_pos": 119.61905
+      }
+    },
+    {
+      "epoch": 39,
+      "lr_head": 0.0001437,
+      "lr_backbone": 2.87e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.2384,
+        "loss_det_cls": 0.69341,
+        "loss_det_reg": 0.16037,
+        "loss_det_ctr": 0.60889,
+        "num_pos": 118.80952
+      }
+    },
+    {
+      "epoch": 40,
+      "lr_head": 0.0001388,
+      "lr_backbone": 2.78e-05,
+      "epoch_sec": 34.22,
+      "train_losses": {
+        "loss_det": 1.22932,
+        "loss_det_cls": 0.69081,
+        "loss_det_reg": 0.15624,
+        "loss_det_ctr": 0.60829,
+        "num_pos": 117.61905
+      },
+      "val": {
+        "selection_score": 0.77461,
+        "mAP50": 0.77461,
+        "per_class_ap50": {
+          "car": 0.63934,
+          "bus": 0.8208,
+          "motorbike": 0.77943,
+          "train": 0.85888
+        }
+      }
+    },
+    {
+      "epoch": 41,
+      "lr_head": 0.0001338,
+      "lr_backbone": 2.68e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.21295,
+        "loss_det_cls": 0.68125,
+        "loss_det_reg": 0.15223,
+        "loss_det_ctr": 0.60671,
+        "num_pos": 118.59524
+      }
+    },
+    {
+      "epoch": 42,
+      "lr_head": 0.0001288,
+      "lr_backbone": 2.58e-05,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 1.18468,
+        "loss_det_cls": 0.66437,
+        "loss_det_reg": 0.14488,
+        "loss_det_ctr": 0.60598,
+        "num_pos": 117.40476
+      },
+      "val": {
+        "selection_score": 0.76943,
+        "mAP50": 0.76943,
+        "per_class_ap50": {
+          "car": 0.64208,
+          "bus": 0.81879,
+          "motorbike": 0.76238,
+          "train": 0.85445
+        }
+      }
+    },
+    {
+      "epoch": 43,
+      "lr_head": 0.0001237,
+      "lr_backbone": 2.47e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.16357,
+        "loss_det_cls": 0.63852,
+        "loss_det_reg": 0.14793,
+        "loss_det_ctr": 0.6063,
+        "num_pos": 119.59524
+      }
+    },
+    {
+      "epoch": 44,
+      "lr_head": 0.0001187,
+      "lr_backbone": 2.37e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.17784,
+        "loss_det_cls": 0.65307,
+        "loss_det_reg": 0.14776,
+        "loss_det_ctr": 0.60625,
+        "num_pos": 118.95238
+      },
+      "val": {
+        "selection_score": 0.76468,
+        "mAP50": 0.76468,
+        "per_class_ap50": {
+          "car": 0.64327,
+          "bus": 0.81387,
+          "motorbike": 0.75225,
+          "train": 0.84934
+        }
+      }
+    },
+    {
+      "epoch": 45,
+      "lr_head": 0.0001138,
+      "lr_backbone": 2.28e-05,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 1.16514,
+        "loss_det_cls": 0.64167,
+        "loss_det_reg": 0.14655,
+        "loss_det_ctr": 0.6073,
+        "num_pos": 120.02381
+      }
+    },
+    {
+      "epoch": 46,
+      "lr_head": 0.0001088,
+      "lr_backbone": 2.18e-05,
+      "epoch_sec": 34.08,
+      "train_losses": {
+        "loss_det": 1.12868,
+        "loss_det_cls": 0.61394,
+        "loss_det_reg": 0.14127,
+        "loss_det_ctr": 0.60567,
+        "num_pos": 119.30952
+      },
+      "val": {
+        "selection_score": 0.7684,
+        "mAP50": 0.7684,
+        "per_class_ap50": {
+          "car": 0.63186,
+          "bus": 0.8052,
+          "motorbike": 0.78148,
+          "train": 0.85506
+        }
+      }
+    },
+    {
+      "epoch": 47,
+      "lr_head": 0.0001039,
+      "lr_backbone": 2.08e-05,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 1.13371,
+        "loss_det_cls": 0.61873,
+        "loss_det_reg": 0.14181,
+        "loss_det_ctr": 0.60455,
+        "num_pos": 117.09524
+      }
+    },
+    {
+      "epoch": 48,
+      "lr_head": 9.9e-05,
+      "lr_backbone": 1.98e-05,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 1.11076,
+        "loss_det_cls": 0.59721,
+        "loss_det_reg": 0.14025,
+        "loss_det_ctr": 0.60635,
+        "num_pos": 117.92857
+      },
+      "val": {
+        "selection_score": 0.76702,
+        "mAP50": 0.76702,
+        "per_class_ap50": {
+          "car": 0.62904,
+          "bus": 0.81764,
+          "motorbike": 0.76352,
+          "train": 0.85789
+        }
+      }
+    },
+    {
+      "epoch": 49,
+      "lr_head": 9.42e-05,
+      "lr_backbone": 1.88e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.11178,
+        "loss_det_cls": 0.60818,
+        "loss_det_reg": 0.13427,
+        "loss_det_ctr": 0.60438,
+        "num_pos": 120.28571
+      }
+    },
+    {
+      "epoch": 50,
+      "lr_head": 8.94e-05,
+      "lr_backbone": 1.79e-05,
+      "epoch_sec": 34.03,
+      "train_losses": {
+        "loss_det": 1.08828,
+        "loss_det_cls": 0.59164,
+        "loss_det_reg": 0.12966,
+        "loss_det_ctr": 0.60431,
+        "num_pos": 117.92857
+      },
+      "val": {
+        "selection_score": 0.77269,
+        "mAP50": 0.77269,
+        "per_class_ap50": {
+          "car": 0.62855,
+          "bus": 0.81246,
+          "motorbike": 0.78245,
+          "train": 0.86728
+        }
+      }
+    },
+    {
+      "epoch": 51,
+      "lr_head": 8.47e-05,
+      "lr_backbone": 1.69e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.08555,
+        "loss_det_cls": 0.58622,
+        "loss_det_reg": 0.13085,
+        "loss_det_ctr": 0.6061,
+        "num_pos": 116.5
+      }
+    },
+    {
+      "epoch": 52,
+      "lr_head": 8e-05,
+      "lr_backbone": 1.6e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.06988,
+        "loss_det_cls": 0.58125,
+        "loss_det_reg": 0.12452,
+        "loss_det_ctr": 0.60371,
+        "num_pos": 115.71429
+      },
+      "val": {
+        "selection_score": 0.77514,
+        "mAP50": 0.77514,
+        "per_class_ap50": {
+          "car": 0.63132,
+          "bus": 0.8143,
+          "motorbike": 0.78747,
+          "train": 0.86747
+        }
+      }
+    },
+    {
+      "epoch": 53,
+      "lr_head": 7.55e-05,
+      "lr_backbone": 1.51e-05,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.05997,
+        "loss_det_cls": 0.56715,
+        "loss_det_reg": 0.12705,
+        "loss_det_ctr": 0.60449,
+        "num_pos": 117.38095
+      }
+    },
+    {
+      "epoch": 54,
+      "lr_head": 7.1e-05,
+      "lr_backbone": 1.42e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.05749,
+        "loss_det_cls": 0.57267,
+        "loss_det_reg": 0.1219,
+        "loss_det_ctr": 0.60394,
+        "num_pos": 118.90476
+      },
+      "val": {
+        "selection_score": 0.77143,
+        "mAP50": 0.77143,
+        "per_class_ap50": {
+          "car": 0.62893,
+          "bus": 0.81925,
+          "motorbike": 0.77802,
+          "train": 0.85953
+        }
+      }
+    },
+    {
+      "epoch": 55,
+      "lr_head": 6.67e-05,
+      "lr_backbone": 1.33e-05,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 1.0213,
+        "loss_det_cls": 0.5441,
+        "loss_det_reg": 0.11713,
+        "loss_det_ctr": 0.60302,
+        "num_pos": 116.7619
+      }
+    },
+    {
+      "epoch": 56,
+      "lr_head": 6.24e-05,
+      "lr_backbone": 1.25e-05,
+      "epoch_sec": 34.02,
+      "train_losses": {
+        "loss_det": 1.04727,
+        "loss_det_cls": 0.56282,
+        "loss_det_reg": 0.12163,
+        "loss_det_ctr": 0.60401,
+        "num_pos": 118.7619
+      },
+      "val": {
+        "selection_score": 0.77087,
+        "mAP50": 0.77087,
+        "per_class_ap50": {
+          "car": 0.62648,
+          "bus": 0.81674,
+          "motorbike": 0.78069,
+          "train": 0.85957
+        }
+      }
+    },
+    {
+      "epoch": 57,
+      "lr_head": 5.83e-05,
+      "lr_backbone": 1.17e-05,
+      "epoch_sec": 34.03,
+      "train_losses": {
+        "loss_det": 1.04041,
+        "loss_det_cls": 0.55514,
+        "loss_det_reg": 0.12233,
+        "loss_det_ctr": 0.60354,
+        "num_pos": 120.0
+      }
+    },
+    {
+      "epoch": 58,
+      "lr_head": 5.43e-05,
+      "lr_backbone": 1.09e-05,
+      "epoch_sec": 34.01,
+      "train_losses": {
+        "loss_det": 1.02211,
+        "loss_det_cls": 0.54692,
+        "loss_det_reg": 0.11625,
+        "loss_det_ctr": 0.60165,
+        "num_pos": 120.04762
+      },
+      "val": {
+        "selection_score": 0.77078,
+        "mAP50": 0.77078,
+        "per_class_ap50": {
+          "car": 0.62255,
+          "bus": 0.81975,
+          "motorbike": 0.77767,
+          "train": 0.86315
+        }
+      }
+    },
+    {
+      "epoch": 59,
+      "lr_head": 5.04e-05,
+      "lr_backbone": 1.01e-05,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 1.02298,
+        "loss_det_cls": 0.54441,
+        "loss_det_reg": 0.1184,
+        "loss_det_ctr": 0.60194,
+        "num_pos": 120.14286
+      }
+    },
+    {
+      "epoch": 60,
+      "lr_head": 4.66e-05,
+      "lr_backbone": 9.3e-06,
+      "epoch_sec": 34.19,
+      "train_losses": {
+        "loss_det": 0.98683,
+        "loss_det_cls": 0.51798,
+        "loss_det_reg": 0.11182,
+        "loss_det_ctr": 0.60223,
+        "num_pos": 120.85714
+      },
+      "val": {
+        "selection_score": 0.77219,
+        "mAP50": 0.77219,
+        "per_class_ap50": {
+          "car": 0.62466,
+          "bus": 0.81721,
+          "motorbike": 0.77789,
+          "train": 0.869
+        }
+      }
+    },
+    {
+      "epoch": 61,
+      "lr_head": 4.3e-05,
+      "lr_backbone": 8.6e-06,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 1.01735,
+        "loss_det_cls": 0.54312,
+        "loss_det_reg": 0.11533,
+        "loss_det_ctr": 0.60245,
+        "num_pos": 120.19048
+      }
+    },
+    {
+      "epoch": 62,
+      "lr_head": 3.95e-05,
+      "lr_backbone": 7.9e-06,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 0.9983,
+        "loss_det_cls": 0.52807,
+        "loss_det_reg": 0.11275,
+        "loss_det_ctr": 0.60221,
+        "num_pos": 117.95238
+      },
+      "val": {
+        "selection_score": 0.77522,
+        "mAP50": 0.77522,
+        "per_class_ap50": {
+          "car": 0.63149,
+          "bus": 0.81921,
+          "motorbike": 0.78061,
+          "train": 0.86955
+        }
+      }
+    },
+    {
+      "epoch": 63,
+      "lr_head": 3.62e-05,
+      "lr_backbone": 7.2e-06,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 0.99083,
+        "loss_det_cls": 0.52342,
+        "loss_det_reg": 0.11093,
+        "loss_det_ctr": 0.60203,
+        "num_pos": 118.95238
+      }
+    },
+    {
+      "epoch": 64,
+      "lr_head": 3.31e-05,
+      "lr_backbone": 6.6e-06,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 0.9932,
+        "loss_det_cls": 0.52214,
+        "loss_det_reg": 0.11329,
+        "loss_det_ctr": 0.60226,
+        "num_pos": 119.57143
+      },
+      "val": {
+        "selection_score": 0.77451,
+        "mAP50": 0.77451,
+        "per_class_ap50": {
+          "car": 0.63134,
+          "bus": 0.82151,
+          "motorbike": 0.7768,
+          "train": 0.86838
+        }
+      }
+    },
+    {
+      "epoch": 65,
+      "lr_head": 3.01e-05,
+      "lr_backbone": 6e-06,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 0.9718,
+        "loss_det_cls": 0.50891,
+        "loss_det_reg": 0.10786,
+        "loss_det_ctr": 0.60219,
+        "num_pos": 119.59524
+      }
+    },
+    {
+      "epoch": 66,
+      "lr_head": 2.72e-05,
+      "lr_backbone": 5.4e-06,
+      "epoch_sec": 34.03,
+      "train_losses": {
+        "loss_det": 0.9706,
+        "loss_det_cls": 0.50646,
+        "loss_det_reg": 0.10891,
+        "loss_det_ctr": 0.60156,
+        "num_pos": 119.57143
+      },
+      "val": {
+        "selection_score": 0.77295,
+        "mAP50": 0.77295,
+        "per_class_ap50": {
+          "car": 0.62655,
+          "bus": 0.81997,
+          "motorbike": 0.7782,
+          "train": 0.86709
+        }
+      }
+    },
+    {
+      "epoch": 67,
+      "lr_head": 2.46e-05,
+      "lr_backbone": 4.9e-06,
+      "epoch_sec": 34.05,
+      "train_losses": {
+        "loss_det": 0.98394,
+        "loss_det_cls": 0.51959,
+        "loss_det_reg": 0.10915,
+        "loss_det_ctr": 0.60125,
+        "num_pos": 119.04762
+      }
+    },
+    {
+      "epoch": 68,
+      "lr_head": 2.21e-05,
+      "lr_backbone": 4.4e-06,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 0.99451,
+        "loss_det_cls": 0.52842,
+        "loss_det_reg": 0.10985,
+        "loss_det_ctr": 0.60262,
+        "num_pos": 118.30952
+      },
+      "val": {
+        "selection_score": 0.7714,
+        "mAP50": 0.7714,
+        "per_class_ap50": {
+          "car": 0.62576,
+          "bus": 0.81407,
+          "motorbike": 0.77823,
+          "train": 0.86753
+        }
+      }
+    },
+    {
+      "epoch": 69,
+      "lr_head": 1.98e-05,
+      "lr_backbone": 4e-06,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 0.96608,
+        "loss_det_cls": 0.50608,
+        "loss_det_reg": 0.10544,
+        "loss_det_ctr": 0.60368,
+        "num_pos": 119.7381
+      }
+    },
+    {
+      "epoch": 70,
+      "lr_head": 1.77e-05,
+      "lr_backbone": 3.5e-06,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 0.95665,
+        "loss_det_cls": 0.49837,
+        "loss_det_reg": 0.10464,
+        "loss_det_ctr": 0.60264,
+        "num_pos": 119.52381
+      },
+      "val": {
+        "selection_score": 0.7687,
+        "mAP50": 0.7687,
+        "per_class_ap50": {
+          "car": 0.61777,
+          "bus": 0.81602,
+          "motorbike": 0.77373,
+          "train": 0.86726
+        }
+      }
+    },
+    {
+      "epoch": 71,
+      "lr_head": 1.58e-05,
+      "lr_backbone": 3.2e-06,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 0.9524,
+        "loss_det_cls": 0.49586,
+        "loss_det_reg": 0.10361,
+        "loss_det_ctr": 0.60225,
+        "num_pos": 118.95238
+      }
+    },
+    {
+      "epoch": 72,
+      "lr_head": 1.41e-05,
+      "lr_backbone": 2.8e-06,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 0.9562,
+        "loss_det_cls": 0.49671,
+        "loss_det_reg": 0.1056,
+        "loss_det_ctr": 0.60217,
+        "num_pos": 118.09524
+      },
+      "val": {
+        "selection_score": 0.76817,
+        "mAP50": 0.76817,
+        "per_class_ap50": {
+          "car": 0.61315,
+          "bus": 0.81492,
+          "motorbike": 0.7835,
+          "train": 0.86111
+        }
+      }
+    },
+    {
+      "epoch": 73,
+      "lr_head": 1.25e-05,
+      "lr_backbone": 2.5e-06,
+      "epoch_sec": 34.03,
+      "train_losses": {
+        "loss_det": 0.93204,
+        "loss_det_cls": 0.48244,
+        "loss_det_reg": 0.09931,
+        "loss_det_ctr": 0.60127,
+        "num_pos": 119.61905
+      }
+    },
+    {
+      "epoch": 74,
+      "lr_head": 1.12e-05,
+      "lr_backbone": 2.2e-06,
+      "epoch_sec": 34.08,
+      "train_losses": {
+        "loss_det": 0.93745,
+        "loss_det_cls": 0.48411,
+        "loss_det_reg": 0.1017,
+        "loss_det_ctr": 0.60158,
+        "num_pos": 119.16667
+      },
+      "val": {
+        "selection_score": 0.76793,
+        "mAP50": 0.76793,
+        "per_class_ap50": {
+          "car": 0.61486,
+          "bus": 0.81268,
+          "motorbike": 0.78262,
+          "train": 0.86155
+        }
+      }
+    },
+    {
+      "epoch": 75,
+      "lr_head": 1.01e-05,
+      "lr_backbone": 2e-06,
+      "epoch_sec": 34.08,
+      "train_losses": {
+        "loss_det": 0.95771,
+        "loss_det_cls": 0.50194,
+        "loss_det_reg": 0.10269,
+        "loss_det_ctr": 0.60348,
+        "num_pos": 117.88095
+      }
+    },
+    {
+      "epoch": 76,
+      "lr_head": 9.2e-06,
+      "lr_backbone": 1.8e-06,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 0.94453,
+        "loss_det_cls": 0.49055,
+        "loss_det_reg": 0.10201,
+        "loss_det_ctr": 0.60194,
+        "num_pos": 119.09524
+      },
+      "val": {
+        "selection_score": 0.77085,
+        "mAP50": 0.77085,
+        "per_class_ap50": {
+          "car": 0.6179,
+          "bus": 0.82106,
+          "motorbike": 0.78332,
+          "train": 0.86112
+        }
+      }
+    },
+    {
+      "epoch": 77,
+      "lr_head": 8.4e-06,
+      "lr_backbone": 1.7e-06,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 0.91664,
+        "loss_det_cls": 0.46952,
+        "loss_det_reg": 0.09783,
+        "loss_det_ctr": 0.60074,
+        "num_pos": 120.54762
+      }
+    },
+    {
+      "epoch": 78,
+      "lr_head": 7.9e-06,
+      "lr_backbone": 1.6e-06,
+      "epoch_sec": 34.07,
+      "train_losses": {
+        "loss_det": 0.93419,
+        "loss_det_cls": 0.48216,
+        "loss_det_reg": 0.10065,
+        "loss_det_ctr": 0.6021,
+        "num_pos": 118.88095
+      },
+      "val": {
+        "selection_score": 0.76916,
+        "mAP50": 0.76916,
+        "per_class_ap50": {
+          "car": 0.61142,
+          "bus": 0.81725,
+          "motorbike": 0.77961,
+          "train": 0.86835
+        }
+      }
+    },
+    {
+      "epoch": 79,
+      "lr_head": 7.6e-06,
+      "lr_backbone": 1.5e-06,
+      "epoch_sec": 34.04,
+      "train_losses": {
+        "loss_det": 0.93577,
+        "loss_det_cls": 0.48148,
+        "loss_det_reg": 0.10241,
+        "loss_det_ctr": 0.60136,
+        "num_pos": 120.04762
+      }
+    },
+    {
+      "epoch": 80,
+      "lr_head": 7.5e-06,
+      "lr_backbone": 1.5e-06,
+      "epoch_sec": 34.06,
+      "train_losses": {
+        "loss_det": 0.92469,
+        "loss_det_cls": 0.47501,
+        "loss_det_reg": 0.09947,
+        "loss_det_ctr": 0.60094,
+        "num_pos": 120.66667
+      },
+      "val": {
+        "selection_score": 0.77089,
+        "mAP50": 0.77089,
+        "per_class_ap50": {
+          "car": 0.61618,
+          "bus": 0.8192,
+          "motorbike": 0.7794,
+          "train": 0.86878
+        }
+      }
+    }
+  ]
+}

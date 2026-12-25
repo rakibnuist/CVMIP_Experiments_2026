@@ -1,0 +1,39 @@
+_base_: base.yaml
+experiment_name: ablation_dualbridge_dbmtl
+task_mode: joint
+
+model:
+  use_shared_fpn: false
+  use_task_adapters: true
+  use_c3_adapter: true
+  use_spatial_channel_adapters: false
+  use_cross_task_fusion: true
+  use_det_box_seg_refiner: true
+  use_mask_roi_refiner: true
+  roi_refiner_type: mask_proj
+
+loss:
+  det_weight: 1.0
+  seg_weight: 1.0
+  seg_ce_weight: 1.0
+  seg_dice_weight: 1.0
+  seg_lovasz_weight: 0.5
+  seg_box_proj_weight: 0.2
+  seg_aux_weight: 1.0
+  roi_refiner_weight: 1.0
+  use_box_aware_seg: false
+  use_db_mtl: true
+  use_aligned_mtl: false
+  stage_wise_balance: false
+  db_mtl_beta: 0.9
+  db_mtl_tau: 0.15
+  db_mtl_max_ratio: 3.0
+  use_pcgrad: false
+
+eval:
+  seg_verify_alpha: 0.15
+  roi_score_weight: 0.20
+  roi_nms_iou_thresh: 0.55
+
+train:
+  log_grad_conflict: true

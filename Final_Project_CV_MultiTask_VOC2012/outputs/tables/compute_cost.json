@@ -1,0 +1,92 @@
+[
+  {
+    "experiment": "det_only",
+    "label": "Detection Only (P2\u2013P5 + QFL)",
+    "params_M": 22.6,
+    "gflops_320": 27.86,
+    "b1_ms": 8.62,
+    "b1_fps": 116.1,
+    "b8_ms_per_img": 5.13,
+    "b8_fps": 195.0
+  },
+  {
+    "experiment": "seg_only",
+    "label": "Segmentation Only (PPM-UNet + C1)",
+    "params_M": 22.98,
+    "gflops_320": 26.38,
+    "b1_ms": 7.86,
+    "b1_fps": 127.2,
+    "b8_ms_per_img": 5.27,
+    "b8_fps": 189.9
+  },
+  {
+    "experiment": "separate_det_plus_seg",
+    "label": "Separate Det + Seg (2 Models)",
+    "params_M": 45.58,
+    "gflops_320": 54.24,
+    "b1_ms": 16.48,
+    "b1_fps": 60.7,
+    "b8_ms_per_img": 10.4,
+    "b8_fps": 96.2
+  },
+  {
+    "experiment": "joint_baseline",
+    "label": "Joint Baseline (Hard Sharing)",
+    "params_M": 24.29,
+    "gflops_320": 39.28,
+    "b1_ms": 11.73,
+    "b1_fps": 85.2,
+    "b8_ms_per_img": 8.0,
+    "b8_fps": 125.0
+  },
+  {
+    "experiment": "ablation_aligned_dbmtl",
+    "label": "Ablation: +Stage-Wise Aligned-DB-MTL",
+    "params_M": 24.29,
+    "gflops_320": 39.28,
+    "b1_ms": 11.74,
+    "b1_fps": 85.2,
+    "b8_ms_per_img": 8.01,
+    "b8_fps": 124.9
+  },
+  {
+    "experiment": "ablation_arch",
+    "label": "Ablation: +Adapters & Prob-Bi-CTFF",
+    "params_M": 24.68,
+    "gflops_320": 39.8,
+    "b1_ms": 13.31,
+    "b1_fps": 75.1,
+    "b8_ms_per_img": 9.18,
+    "b8_fps": 109.0
+  },
+  {
+    "experiment": "joint_improved_v3",
+    "label": "Ablation: Stage-1 Bi-CTFF + SegVerify",
+    "params_M": 24.68,
+    "gflops_320": 39.8,
+    "b1_ms": 13.22,
+    "b1_fps": 75.7,
+    "b8_ms_per_img": 9.18,
+    "b8_fps": 108.9
+  },
+  {
+    "experiment": "joint_improved_v4",
+    "label": "Ablation: Stage-2 ConvFC RoI (518K)",
+    "params_M": 25.22,
+    "gflops_320": 40.51,
+    "b1_ms": 17.32,
+    "b1_fps": 57.7,
+    "b8_ms_per_img": 12.35,
+    "b8_fps": 81.0
+  },
+  {
+    "experiment": "dualbridge_mtl",
+    "label": "DualBridge-MTL (Ours \u2014 Canonical)",
+    "params_M": 24.76,
+    "gflops_320": 40.51,
+    "b1_ms": 16.92,
+    "b1_fps": 59.1,
+    "b8_ms_per_img": 12.14,
+    "b8_fps": 82.4
+  }
+]

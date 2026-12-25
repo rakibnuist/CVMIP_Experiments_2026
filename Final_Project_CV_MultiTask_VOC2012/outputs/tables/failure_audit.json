@@ -1,0 +1,22 @@
+{
+  "missed_small_object": {
+    "idx": 118,
+    "image_id": "2008_007804",
+    "note": "Recall=40% (min box=0.10% area)"
+  },
+  "seg_boundary_overflow": {
+    "idx": 304,
+    "image_id": "2011_001669",
+    "note": "Overflow: 13637 FP fg px (9954% of GT fg)"
+  },
+  "det_seg_inconsistency": {
+    "idx": 278,
+    "image_id": "2010_006070",
+    "note": "Det='car' (0.83) vs Seg='motorbike'"
+  },
+  "mutual_task_interference": {
+    "idx": 105,
+    "image_id": "2008_005676",
+    "note": "Single\u2192JointBase: seg 95%\u21923%, rec 100%\u2192100%"
+  }
+}
